@@ -71,6 +71,7 @@ in
     opencode
     (callPackage ./gitkay/package.nix { }) # gitk, but okay: native Wayland history viewer (home/gitkay).
     herdr # Agent multiplexer; persistent server, other machines over SSH (herdr machine add).
+    mosh # EXPERIMENTAL: `mosh nixvps` (only nixvps runs mosh-server); trying it against plain SSH.
     dhcpcd # Manual DHCP (`sudo dhcpcd <iface>`), e.g. USB Ethernet; the daemon stays off on nixAir (iwd does Wi-Fi DHCP).
     # Port knocking client: `knock HOST PORT1 PORT2 ...` (ports tried in order, 1 s timeout each).
     (writeShellScriptBin "knock" ''
