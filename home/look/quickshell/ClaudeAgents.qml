@@ -44,7 +44,7 @@ Singleton {
     readonly property var machines: [local].concat(remotes.instances)
 
     // ---- Agents -----------------------------------------------------------------------
-    // key ("<label>:<pane>"), name, host, status ("working" | "yours" | "idle"),
+    // key ("<label>:<pane>"), name, host, status ("working" | "yours" | "idle"), pinned,
     // herdrStatus (working, blocked, done, idle, unknown), lastLine, since (ms, last status
     // change), pane, machine (index into `machines`).
     ListModel { id: agents }
@@ -74,20 +74,46 @@ Singleton {
         Component.onCompleted: { try { root.seenSeq = JSON.parse(text() || "{}"); } catch (e) {} }
     }
 
-    function markSeen(key) {
-        const a = agentAt(key);
-        if (!a || (seenSeq[key] ?? 0) >= a.completion) return;
-        // Prune agents that are gone, but only on machines that answer: one that is off
-        // (asleep, unreachable) keeps its agents' entries for when it comes back.
+    // A copy of a per-agent map without agents that are gone, but only on machines that
+    // answer: one that is off (asleep, unreachable) keeps its agents' entries for when it
+    // comes back.
+    function pruned(map) {
         const live = {};
         for (let i = 0; i < agents.count; i++) live[agents.get(i).key] = true;
         const offline = machines.filter(m => !m.online).map(m => m.label + ":");
         const next = {};
-        for (const k of Object.keys(seenSeq))
-            if (live[k] || offline.some(p => k.startsWith(p))) next[k] = seenSeq[k];
+        for (const k of Object.keys(map))
+            if (live[k] || offline.some(p => k.startsWith(p))) next[k] = map[k];
+        return next;
+    }
+
+    function markSeen(key) {
+        const a = agentAt(key);
+        if (!a || (seenSeq[key] ?? 0) >= a.completion) return;
+        const next = pruned(seenSeq);
         next[key] = a.completion;
         seenSeq = next;
         seenFile.setText(JSON.stringify(next));
+        sync();
+    }
+
+    // Unpinned sessions: off the dock (listed under "+" instead), except while it is your
+    // turn there. key -> true; kept across bar restarts.
+    property var unpinned: ({})
+    FileView {
+        id: unpinnedFile
+        path: Quickshell.statePath("claude-dock-unpinned.json")
+        blockLoading: true
+        printErrors: false
+        Component.onCompleted: { try { root.unpinned = JSON.parse(text() || "{}"); } catch (e) {} }
+    }
+
+    function setPinned(key, pin) {
+        const next = pruned(unpinned);
+        if (pin) delete next[key];
+        else next[key] = true;
+        unpinned = next;
+        unpinnedFile.setText(JSON.stringify(next));
         sync();
     }
 
@@ -209,6 +235,7 @@ Singleton {
                     host: m.label,
                     herdrStatus: a.agent_status,
                     status: statusOf(a, key),
+                    pinned: !unpinned[key],
                     completion: a.completion_seq ?? 0,
                     title: a.terminal_title_stripped ?? "",
                     folder: root.homeRelative(a.cwd ?? ""),

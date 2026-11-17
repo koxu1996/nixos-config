@@ -70,7 +70,11 @@ Singleton {
         check: "M20 6L9 17L4 12",
         pause: "M6 4H10V20H6Z M14 4H18V20H14Z",
         play: "M6 3L20 12L6 21Z",
-        external: "M15 3H21V9 M10 14L21 3 M18 13V19A2 2 0 0 1 16 21H5A2 2 0 0 1 3 19V8A2 2 0 0 1 5 6H11"
+        external: "M15 3H21V9 M10 14L21 3 M18 13V19A2 2 0 0 1 16 21H5A2 2 0 0 1 3 19V8A2 2 0 0 1 5 6H11",
+        // A pin, and one struck through (the Claude dock: pin a session again / unpin it).
+        pin: "M12 17V22 M9 10.76A2 2 0 0 1 7.89 12.55L6.11 13.45A2 2 0 0 0 5 15.24V16A1 1 0 0 0 6 17H18A1 1 0 0 0 19 16V15.24A2 2 0 0 0 17.89 13.45L16.11 12.55A2 2 0 0 1 15 10.76V7A1 1 0 0 1 16 6A2 2 0 0 0 16 2H8A2 2 0 0 0 8 6A1 1 0 0 1 9 7Z",
+        pinOff: "M12 17V22 M15 9.34V7A1 1 0 0 1 16 6A2 2 0 0 0 16 2H7.89 M2 2L22 22 "
+              + "M9 9V10.76A2 2 0 0 1 7.89 12.55L6.11 13.45A2 2 0 0 0 5 15.24V16A1 1 0 0 0 6 17H17"
     })
 
     // Glyph kind for a window class / app id, or "" if none is assigned.

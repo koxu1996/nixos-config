@@ -201,6 +201,7 @@ PanelWindow {
         const byHost = {};
         for (let i = 0; i < model.count; i++) {
             const a = model.get(i);
+            if (!dock.shown(a)) continue;
             if (!byHost[a.host]) { byHost[a.host] = []; hosts.push(a.host); }
             byHost[a.host].push({ key: a.key, status: a.status, since: a.since, i: i });
         }
@@ -334,7 +335,9 @@ PanelWindow {
                 id: dotItem
                 required property string key
                 required property string status
+                required property bool pinned
                 readonly property bool yours: status === "yours"
+                visible: pinned || yours
                 property bool placed: false
 
                 x: dock.dotX
@@ -405,10 +408,16 @@ PanelWindow {
                     height: dock.dot + dock.gap
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onEntered: { dock.hoverId = dotItem.key; hoverTimer.restart(); }
                     onPositionChanged: mouse => dock.trackPointer(mapToItem(pointerArea, mouse.x, mouse.y))
                     onExited: if (dock.hoverId === dotItem.key) { dock.hoverId = ""; hoverTimer.stop(); }
-                    onClicked: { dock.close(); dock.store.fly(dotItem.key); }
+                    // Left: open it. Right: unpin it (off the dock, listed under "+").
+                    onClicked: mouse => {
+                        dock.close();
+                        if (mouse.button === Qt.RightButton) dock.store.setPinned(dotItem.key, false);
+                        else dock.store.fly(dotItem.key);
+                    }
                 }
             }
         }
@@ -539,9 +548,37 @@ PanelWindow {
                         font.pixelSize: 13
                         font.weight: Font.Medium
                     }
+                    // Unpin (off the dock, listed under "+"), or pin again a hidden session
+                    // that came back because it waits for you.
+                    Item {
+                        id: pinToggle
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18
+                        height: 18
+                        AppGlyph {
+                            anchors.centerIn: parent
+                            kind: flyout.a?.pinned ? "pinOff" : "pin"
+                            size: 13
+                            color: pinMouse.containsMouse ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                        }
+                        MouseArea {
+                            id: pinMouse
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const a = flyout.a;
+                                dock.close();
+                                if (a) dock.store.setPinned(a.key, !a.pinned);
+                            }
+                        }
+                    }
                     Text {
                         id: meta
-                        anchors.right: parent.right
+                        anchors.right: pinToggle.left
+                        anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         text: flyout.a ? `${dock.statusWord(flyout.a)} · ${dock.ago(flyout.a.since)}` : ""
                         color: flyout.a?.status === "yours" ? dock.amber : Qt.rgba(1, 1, 1, 0.45)
@@ -729,6 +766,9 @@ PanelWindow {
                         Text {
                             required property string modelData
                             text: modelData
+                            // A long path is cut in the middle, never past the card's edge.
+                            width: Math.min(implicitWidth, newFlyout.width)
+                            elide: Text.ElideMiddle
                             color: folderMouse.containsMouse ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
                             font.family: "JetBrains Mono"
                             font.pixelSize: 10
@@ -742,6 +782,77 @@ PanelWindow {
                         }
                     }
                 }
+
+                // Unpinned sessions: click one to pin it again.
+                Text {
+                    visible: dock.hiddenAgents.length > 0
+                    topPadding: 4
+                    text: "Hidden"
+                    color: Qt.rgba(1, 1, 1, 0.45)
+                    font.family: "Inter"
+                    font.pixelSize: 11
+                }
+                Repeater {
+                    model: dock.hiddenAgents
+                    Rectangle {
+                        id: hiddenRow
+                        required property var modelData
+                        width: newFlyout.width
+                        height: 26
+                        radius: 7
+                        color: hiddenMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+
+                        // Its state, as its dot would show it.
+                        Rectangle {
+                            x: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 8
+                            height: 8
+                            radius: 4
+                            color: hiddenRow.modelData.status === "yours" ? dock.amber : "transparent"
+                            border.width: hiddenRow.modelData.status === "yours" ? 0 : 1.5
+                            border.color: Qt.rgba(1, 1, 1, hiddenRow.modelData.status === "idle" ? 0.2 : 0.45)
+                        }
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 26
+                            anchors.right: hostText.left
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: hiddenRow.modelData.label
+                            elide: Text.ElideRight
+                            color: "#ffffff"
+                            font.family: "Inter"
+                            font.pixelSize: 12
+                        }
+                        Text {
+                            id: hostText
+                            anchors.right: pinGlyph.left
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: hiddenRow.modelData.host
+                            color: Qt.rgba(1, 1, 1, 0.45)
+                            font.family: "JetBrains Mono"
+                            font.pixelSize: 10
+                        }
+                        AppGlyph {
+                            id: pinGlyph
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            kind: "pin"
+                            size: 12
+                            color: hiddenMouse.containsMouse ? "#ffffff" : Qt.rgba(1, 1, 1, 0.45)
+                        }
+                        MouseArea {
+                            id: hiddenMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: dock.store.setPinned(hiddenRow.modelData.key, true)
+                        }
+                    }
+                }
             }
         }
     }
@@ -752,6 +863,22 @@ PanelWindow {
     function send() {
         store.reply(openId, field.text);
         close();
+    }
+
+    // On the dock: pinned, or hidden but waiting for you (it goes again once seen).
+    function shown(a) {
+        return a.pinned || a.status === "yours";
+    }
+    // Unpinned sessions for the "+" popover: key, label (topic or name), host, status.
+    readonly property var hiddenAgents: {
+        store.revision;
+        const out = [];
+        for (let i = 0; i < model.count; i++) {
+            const a = model.get(i);
+            if (!a.pinned) out.push({ key: a.key, host: a.host, status: a.status,
+                                      label: a.title && a.title !== a.kind ? a.title : a.name });
+        }
+        return out;
     }
 
     // Herdr's status, except a finish you haven't seen (Herdr may call it idle): done.
