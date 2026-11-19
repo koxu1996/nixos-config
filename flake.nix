@@ -54,6 +54,7 @@
           sops-nix.nixosModules.sops
           ./modules/secrets.nix
           ./modules/hardening.nix
+          ./modules/auto-update.nix
         ] ++ modules ++ [
           tbsm.nixosModules.tbsm
           {
@@ -129,6 +130,7 @@
         disko.nixosModules.disko
         ./modules/ssh.nix
         ./modules/hardening.nix
+        ./modules/auto-update.nix
         ./hosts/nuc
       ];
     };
@@ -137,7 +139,7 @@
     # (hosts/nixvps/default.nix).
     nixosConfigurations.nixvps = nixpkgs.lib.nixosSystem {
       specialArgs = { inherit (inputs) aztec-nahui; };
-      modules = [ ./modules/hardening.nix ./hosts/nixvps ];
+      modules = [ ./modules/hardening.nix ./modules/auto-update.nix ./hosts/nixvps ];
     };
 
     # Installer for nixAir: nixos-apple-silicon's installer ISO plus ZFS, on the

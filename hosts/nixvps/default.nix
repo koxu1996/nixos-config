@@ -21,6 +21,15 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.hostName = "nixvps";
+
+  # Nightly: this config from GitHub (as nixvps-update) with the newest nixpkgs, switched
+  # to at once (modules/auto-update.nix). RKE2 stays on its pinned minor version.
+  autoUpdate = {
+    enable = true;
+    operation = "switch";
+    dates = "*-*-* 04:00";
+    extraFlags = [ "--override-input" "aztec-nahui" "git+file:///home/andrew/aztec-nahui?ref=refs/heads/master" ];
+  };
   networking.hosts = { "127.0.0.1" = [ "attic.bron.ski" ]; };
 
   networking.networkmanager.enable = true;

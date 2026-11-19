@@ -29,6 +29,15 @@ in
   # CPU profiles for the bar (i7-9700).
   my.cpuProfile.script = ./cpu-profile;
 
+  # Weekly: bump nixpkgs, home-manager and sops-nix in ~/nixos (flake.lock), build, and
+  # install for the next boot (modules/auto-update.nix).
+  autoUpdate = {
+    enable = true;
+    repo = "/home/andrew/nixos";
+    inputs = [ "nixpkgs" "home-manager" "sops-nix" ];
+    notify = true;
+  };
+
   my.zfs.pool = "rpool";
 
   # Hostname.

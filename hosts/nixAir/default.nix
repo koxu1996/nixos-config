@@ -17,6 +17,17 @@ in
   # iBoot container is backed up (isc-j413-backup.img). Writes on: keybag provisioning.
   my.touchid.enable = true;
 
+  # Weekly: bump nixpkgs, home-manager and sops-nix in ~/nixos (flake.lock), build, and
+  # install for the next boot (modules/auto-update.nix).
+  autoUpdate = {
+    enable = true;
+    repo = "/home/andrew/nixos";
+    inputs = [ "nixpkgs" "home-manager" "sops-nix" ];
+    notify = true;
+    extraFlags = [ "--impure" ]; # firmware, as any nixAir build
+    onACPowerOnly = true; # a nixpkgs bump rebuilds the Asahi kernel
+  };
+
   # Passkeys (FIDO2) with keys in the Secure Enclave: a dialog naming the site
   # and account, then the fingerprint. Needs the key-ioctls patch (/dev/sep-key,
   # hosts/nixAir/touchid). Store persisted in modules/persist.nix.

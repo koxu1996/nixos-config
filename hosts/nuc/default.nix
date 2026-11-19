@@ -26,6 +26,10 @@
   networking.hostName = "nuc";
   networking.hostId = "cccb429e"; # Required by ZFS.
 
+  # Weekly: this config from GitHub with the newest nixpkgs, installed for the next boot
+  # (modules/auto-update.nix).
+  autoUpdate.enable = true;
+
   # Firewall on (unlike the laptops): this box sits on the LAN. Tailscale is trusted,
   # and SSH is also open on the LAN (see below).
   networking.firewall = {
