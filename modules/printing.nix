@@ -9,6 +9,11 @@
 
     # IMPORTANT: Do NOT use below driver for Canon Pixma G3411 - IPP Everywhere is better.
     #drivers = [ pkgs.cnijfilter2 ];
+
+    # No cups-browsed: the printer is declared below with a fixed URI, so nothing needs
+    # discovering. It listened on UDP 631 for printer adverts and had remote code
+    # execution bugs (CVE-2024-47176 and friends).
+    browsed.enable = false;
   };
 
   # Don't fail system activation when the printer is offline.
