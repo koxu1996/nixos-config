@@ -16,7 +16,7 @@ PanelWindow {
     property ListModel model: ClaudeAgents.model
 
     // ---- Look -------------------------------------------------------------------------
-    property color fill: "#000000"
+    property color fill: Theme.barSurface // as the bar, blurred ("claude-dock" layer rule)
     readonly property color amber: "#EF9F27"
     readonly property int bandWidth: 24     // collapsed bump (at least 2 * r: the corner plus the fillet)
     readonly property int cardWidth: 280    // the popover beside a dot
@@ -486,7 +486,7 @@ PanelWindow {
             width: dock.cardWidth
             height: (dock.cardIsNew ? newFlyout.implicitHeight : flyout.implicitHeight) + dock.cardPad * 2
             radius: 12
-            color: dock.fill
+            color: Theme.raised // opaque: text over windows stays readable
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.14)
 

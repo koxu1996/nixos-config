@@ -33,7 +33,8 @@ ShellRoot {
             required property var modelData
 
             // The bar: full width, 32px, reserves its space (exclusive zone) so windows
-            // start below it. No background: the widgets sit directly on the wallpaper.
+            // start below it. Background: Theme.barSurface, blurred by Hyprland (the
+            // "quickshell-bar" layer rule in home/hyprland.nix).
             // With the MacBook notch shown (kernel appledrm.show_notch=1, 1280×832 logical)
             // the bar lives beside the notch: nothing is placed in the centre gap.
             PanelWindow {
@@ -50,6 +51,7 @@ ShellRoot {
                 anchors { top: true; left: true; right: true }
                 implicitHeight: 32
                 color: "transparent"
+                WlrLayershell.namespace: "quickshell-bar"
                 // Never takes keyboard focus: popups are their own overlay layers with their own
                 // focus (BarPopup). When the bar took focus, Hyprland handed it back to the hidden
                 // drop-down terminal on close, which popped that terminal up.
@@ -58,6 +60,17 @@ ShellRoot {
                 Item {
                     id: strip
                     anchors.fill: parent
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theme.barSurface
+
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        height: Theme.borderWidth
+                        color: Theme.alpha(Theme.border, 0.6)
+                    }
+                }
 
                 // ---- Left half: system menu, workspaces ----
                 SystemChip {

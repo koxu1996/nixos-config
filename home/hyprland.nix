@@ -467,6 +467,18 @@ in
         no_screen_share = true,
       })
 
+      -- The bar and the Claude dock (Quickshell): translucent slate (Theme.barSurface) over
+      -- a blur of what's behind, so they read as one material on any wallpaper or window.
+      -- ignore_alpha: only their painted parts (the dock's surface is mostly transparent).
+      for _, ns in ipairs({ "quickshell-bar", "claude-dock" }) do
+        hl.layer_rule({
+          name = ns .. "-blur",
+          match = { namespace = "^" .. ns .. "$" },
+          blur = true,
+          ignore_alpha = 0.3,
+        })
+      end
+
       -- clutch HUD (run `clutch` from the launcher): hidden from screen shares and from its
       -- own captures (needs the patched Hyprland), blurred behind the card.
       hl.layer_rule({

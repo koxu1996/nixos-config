@@ -23,6 +23,9 @@ Singleton {
     readonly property color chipHover: "#29ffffff" // bar chips on hover / with their popup open (white 16%)
     readonly property color shadow: "#73000000" // drop shadows (black 45%)
     readonly property color notchFill: "#000000" // the bar row while a window is fullscreen (blends with the notch)
+    // The bar and the Claude dock: base, translucent, with Hyprland's blur behind
+    // (layer rules in home/hyprland.nix), so they read as one material over any wallpaper.
+    readonly property color barSurface: "#c712151b" // base at 78%
 
     // ---- Text -----------------------------------------------------------------
     readonly property color textPrimary: "#eef0f3"   // titles, values
