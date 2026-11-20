@@ -20,7 +20,7 @@ Item {
             anchors.centerIn: parent
             kind: "wrench"
             size: Theme.barIconSize
-            color: Theme.accent
+            color: Theme.barIcon
         }
 
         MouseArea {

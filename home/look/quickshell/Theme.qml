@@ -39,6 +39,9 @@ Singleton {
     // a horizontal accent -> accentEnd gradient defined in AccentGradient.qml.
     readonly property color warning: "#f5a524"  // urgent, timers, battery low
     readonly property color error: "#f2706a"    // errors, destructive or "off" states (mute)
+    // Bar chip icons at rest. Lime (accent) only for a state worth seeing: charging, playing,
+    // unread notifications, a colour temperature applied, connecting.
+    readonly property color barIcon: textPrimary
 
     // ---- Shape ----------------------------------------------------------------
     readonly property int borderWidth: 1

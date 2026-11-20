@@ -281,7 +281,8 @@ Item {
             anchors.fill: parent
             kind: "sync"
             size: syncGlyph.size
-            color: root.svc.statusColor
+            // At rest (in sync) like the other bar icons; lime only while syncing.
+            color: ["ok", "alone"].includes(root.svc.status) ? Theme.barIcon : root.svc.statusColor
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
             RotationAnimator on rotation {

@@ -260,7 +260,8 @@ Item {
                 width: tailnetGlyph.dot
                 height: tailnetGlyph.dot
                 radius: width / 2
-                color: root.svc.statusColor
+                // Connected is the resting state: like the other bar icons.
+                color: root.svc.status === "up" ? Theme.barIcon : root.svc.statusColor
                 opacity: tailnetGlyph.lit && mark ? 1 : 0.3
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                 Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }

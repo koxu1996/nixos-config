@@ -8,9 +8,9 @@ Item {
     readonly property bool active: centre.open
     readonly property int count: NotificationService.count
     readonly property bool dnd: NotificationService.dnd
-    readonly property color fg: active ? Theme.accent
-                              : dnd ? Theme.textDisabled
-                              : Theme.accent
+    readonly property color fg: dnd ? Theme.textDisabled
+                              : count > 0 ? Theme.accent
+                              : Theme.barIcon
 
     implicitWidth: chip.implicitWidth
     implicitHeight: chip.implicitHeight

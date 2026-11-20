@@ -45,7 +45,7 @@ Item {
             level: root.svc.connected ? root.svc.level : 4
             busy: root.svc.connecting
             off: !root.svc.radioOn
-            color: root.svc.connected || root.svc.connecting ? Theme.accent : Theme.textDisabled
+            color: root.svc.connecting ? Theme.accent : root.svc.connected ? Theme.barIcon : Theme.textDisabled
         }
 
         HoverHandler { id: chipHover }

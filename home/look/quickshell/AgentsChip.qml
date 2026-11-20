@@ -66,7 +66,7 @@ Item {
         moduleName: "omarchy.agents"
 
         foreground: Theme.textPrimary
-        barForeground: Theme.accent
+        barForeground: Theme.barIcon
         background: Theme.base
         urgent: Theme.error
         fontFamily: Theme.monoFont

@@ -124,7 +124,7 @@ Item {
     Rectangle {
         id: chip
 
-        readonly property color fg: root.silent ? Theme.textDisabled : Theme.accent
+        readonly property color fg: root.silent ? Theme.textDisabled : Theme.barIcon
 
         implicitWidth: chipRow.implicitWidth + Theme.barChipPadding * 2
         implicitHeight: Theme.barChipHeight

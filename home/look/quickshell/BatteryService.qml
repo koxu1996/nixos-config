@@ -181,5 +181,5 @@ Singleton {
     readonly property color levelColor: charging ? Theme.accent
                                       : percent <= 10 ? Theme.error
                                       : percent <= 20 ? Theme.warning
-                                      : Theme.accent
+                                      : Theme.barIcon
 }

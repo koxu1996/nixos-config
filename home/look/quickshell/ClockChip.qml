@@ -27,7 +27,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: ClockService.timeText
-                color: Theme.accent
+                color: Theme.barIcon
                 font.family: Theme.monoFont
                 font.pixelSize: Theme.fontSizeLarge
                 font.weight: Font.Medium
