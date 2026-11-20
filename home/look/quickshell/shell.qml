@@ -1,6 +1,8 @@
 // Quickshell bar for Hyprland (the whole top bar; no waybar under Hyprland).
 // Left: system menu (snowflake), workspace selector. Centre: kept free for the notch.
-// Right end: Touch ID (only while a fingerprint check waits), now playing, CPU/memory stats, speaker volume, Glow, Syncthing, Tailscale, Wi-Fi + battery (where the host has them, Host.qml), AI agent usage, tools, clock, notifications. Toasts: top-right below the bar. Right edge: the Claude dock (Herdr agents).
+// Right end, in four groups: Touch ID (only while a fingerprint check waits) and now playing;
+// CPU/memory stats, Syncthing, Tailscale, AI agent usage, tools; speaker volume, Glow, Wi-Fi +
+// battery (where the host has them, Host.qml); clock, notifications. Toasts: top-right below the bar. Right edge: the Claude dock (Herdr agents).
 // One set per screen. Started by the quickshell user service (hyprland-session.target).
 import QtQuick
 import Quickshell
@@ -122,22 +124,32 @@ ShellRoot {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
 
+                    // Four groups, a wider gap between them: what's happening (fingerprint,
+                    // media), the machine and its services, the controls, time.
+                    component GroupGap: Item { width: 10; height: 1 }
+
                     // Only while a fingerprint check waits for a finger (sudo, passkeys), or a
                     // passkey request waits for an answer (PasskeyPopup under it).
                     FingerprintChip {}
                     Media { compact: true } // cover + equaliser
+                    GroupGap {}
+
                     SystemStats {}
-                    Volume {}
-                    GlowButton {}
                     Syncthing {}
                     TailscaleChip {}
-                    // Wi-Fi and battery only where the host has them (my.look.*).
-                    Loader { active: Host.wifi; sourceComponent: Wifi {} }
-                    Loader { active: Host.battery; sourceComponent: Battery {} }
                     // AI agent usage (home/agent-usage); loaded by URL, since the file and
                     // the qs.Ui module it needs only exist where programs.agent-usage is on.
                     Loader { active: Host.agentUsage; source: active ? "AgentsChip.qml" : "" }
                     ToolsChip {}
+                    GroupGap {}
+
+                    Volume {}
+                    GlowButton {}
+                    // Wi-Fi and battery only where the host has them (my.look.*).
+                    Loader { active: Host.wifi; sourceComponent: Wifi {} }
+                    Loader { active: Host.battery; sourceComponent: Battery {} }
+                    GroupGap {}
+
                     ClockChip {}
                     NotificationChip {}
                 }
