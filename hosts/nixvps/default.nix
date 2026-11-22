@@ -15,6 +15,7 @@
   imports = [
     ./hardware-configuration.nix
     # Aztec prover stack removed for good (owner, 2026-11-27); aztec-prover.nix kept for history.
+    ./silk-onion.nix # silkmoney.net onion service (silk-eigen-v3 RFC 0012); key in /var/lib/silk-secrets/onion.
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -29,6 +30,23 @@
     operation = "switch";
     dates = "*-*-* 04:00";
   };
+
+  silk.onion.enable = true;
+  # tor must start with the network up: on 2026-11-27 it booted before the network, never
+  # published the onion descriptor, and the onion was down 19 h until a manual restart.
+  systemd.services.tor = {
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+  };
+
+  # Deploy builds (nix-daemon) yield to the cluster serving silkmoney.net: 0.14.0's
+  # on-host build pushed the load to ~10 and the site timed out. Matches the runtime
+  # `systemctl set-property nix-daemon CPUWeight=20 IOWeight=20` of 2026-11-29.
+  systemd.services.nix-daemon.serviceConfig = {
+    CPUWeight = 20;
+    IOWeight = 20;
+  };
+
   networking.hosts = { "127.0.0.1" = [ "attic.bron.ski" ]; };
 
   networking.networkmanager.enable = true;
