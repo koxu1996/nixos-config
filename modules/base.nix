@@ -88,6 +88,10 @@
 
   # Enable RealtimeKit service for low-latency audio.
   security.rtkit.enable = true;
+  # No canary: when a build starved rtkit's watchdog thread, it demoted every
+  # realtime thread (PipeWire's audio included) for good, and audio cut out
+  # under load until PipeWire was restarted.
+  security.rtkit.args = [ "--no-canary" ];
 
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
