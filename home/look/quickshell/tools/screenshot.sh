@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # screenshot.sh: captures for the bar's Tools menu (ToolsService.qml) and the Print keys.
 #   region  pick an area, or click a window on this workspace
-#           -> $XDG_RUNTIME_DIR/shot-latest.png, copied to the clipboard
-#   window  the active window -> /tmp/shot-YYYYmmdd-HHMMSS.png, with Open / Copy path actions
+#   screen  the focused monitor
+#   window  the active window
+# Every capture goes to /tmp/shot-YYYYmmdd-HHMMSS.png and onto the clipboard (so into the
+# clipboard history too); the notification offers Open and Copy path.
 # Hyprland reports logical (layout) coordinates, which is also what grim -g takes, so the
 # 2x internal display needs no scaling here.
 set -euo pipefail
@@ -12,9 +14,23 @@ fail() {
     exit 1
 }
 
+# Save, copy, notify. $1 = file, $2 = what was captured ("1280×800 · region").
+finish() {
+    wl-copy --type image/png < "$1"
+    # notify-send prints the chosen action (nothing if dismissed).
+    choice=$(notify-send -a Screenshot -i "$1" -A open=Open -A copy="Copy path" \
+        "Copied to clipboard" "$2 · $1" || true)
+    case $choice in
+    # Own scope: the viewer must not live in (and die with) the bar's cgroup.
+    open) systemd-run --user --scope --quiet --collect -- xdg-open "$1" >/dev/null 2>&1 & ;;
+    copy) printf %s "$1" | wl-copy ;;
+    esac
+}
+
+out="/tmp/shot-$(date +%Y%m%d-%H%M%S).png"
+
 case ${1:-} in
 region)
-    out="${XDG_RUNTIME_DIR:-/tmp}/shot-latest.png"
     ws=$(hyprctl -j activeworkspace | jq -r '.id')
     # Visible windows on this workspace as slurp boxes ("x,y wxh"), clickable as targets.
     boxes=$(hyprctl -j clients | jq -r --argjson ws "$ws" \
@@ -25,26 +41,24 @@ region)
         -F 'JetBrains Mono') || exit 0
     [ -n "$geom" ] || exit 0
     grim -g "$geom" "$out" || fail "grim could not capture $geom"
-    wl-copy --type image/png < "$out"
     size=${geom#* }
-    notify-send -a Screenshot -i "$out" "Copied to clipboard" "${size%x*}×${size#*x} · region"
+    finish "$out" "${size%x*}×${size#*x} · region"
+    ;;
+screen)
+    mon=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
+    [ -n "$mon" ] || fail "No focused monitor"
+    grim -o "$mon" "$out" || fail "grim could not capture $mon"
+    finish "$out" "$mon · full screen"
     ;;
 window)
     geom=$(hyprctl -j activewindow | jq -r 'if .at then "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])" else empty end')
     [ -n "$geom" ] || fail "No active window"
-    out="/tmp/shot-$(date +%Y%m%d-%H%M%S).png"
     grim -g "$geom" "$out" || fail "grim could not capture $geom"
-    # notify-send prints the chosen action (nothing if dismissed).
-    choice=$(notify-send -a Screenshot -i "$out" -A open=Open -A copy="Copy path" \
-        "Screenshot saved" "$out" || true)
-    case $choice in
-    # Own scope: the viewer must not live in (and die with) the bar's cgroup.
-    open) systemd-run --user --scope --quiet --collect -- xdg-open "$out" >/dev/null 2>&1 & ;;
-    copy) printf %s "$out" | wl-copy ;;
-    esac
+    size=${geom#* }
+    finish "$out" "${size%x*}×${size#*x} · window"
     ;;
 *)
-    echo "usage: screenshot.sh region|window" >&2
+    echo "usage: screenshot.sh region|screen|window" >&2
     exit 2
     ;;
 esac

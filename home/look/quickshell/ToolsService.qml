@@ -1,7 +1,7 @@
 // ToolsService.qml: the Tools menu's data and actions. Categories are plain data, so a new
 // category or tool is a new entry here plus a case in run(). Screenshots run
 // tools/screenshot.sh and Share tools/share.sh (LocalSend), both next to this file, detached.
-// IPC: `quickshell ipc -c bar call tools toggle` / `... tools screenshot region|window`.
+// IPC: `quickshell ipc -c bar call tools toggle` / `... tools screenshot region|screen|window`.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -19,8 +19,9 @@ Singleton {
             title: "Screenshot",
             icon: "camera",
             items: [
-                { title: "Region", subtitle: "select area → clipboard", icon: "region", action: "screenshot:region" },
-                { title: "Window", subtitle: "active window → /tmp", icon: "window", action: "screenshot:window" },
+                { title: "Region", subtitle: "select area → clipboard + /tmp", icon: "region", action: "screenshot:region" },
+                { title: "Screen", subtitle: "whole monitor → clipboard + /tmp", icon: "monitor", action: "screenshot:screen" },
+                { title: "Window", subtitle: "active window → clipboard + /tmp", icon: "window", action: "screenshot:window" },
             ],
         },
         {
@@ -48,7 +49,7 @@ Singleton {
     property string pendingMode: ""
 
     function screenshot(mode) {
-        if (mode !== "region" && mode !== "window") return;
+        if (!["region", "screen", "window"].includes(mode)) return;
         pendingMode = mode;
         captureDelay.restart();
     }

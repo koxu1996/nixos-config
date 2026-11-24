@@ -33,6 +33,7 @@ Singleton {
               + "M15 13a3 3 0 1 1-6 0a3 3 0 0 1 6 0z",
         // Corner brackets of a selection.
         region: "M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2",
+        monitor: "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 21h8 M12 17v4",
         window: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M2 9h20 M6 6.5h.01 M9 6.5h.01",
         reboot: "M21 12A9 9 0 1 1 12 3C14.52 3 16.93 4 18.74 5.74L21 8 M21 3V8H16",
         power: "M12 2V12 M18.4 6.6A9 9 0 1 1 5.63 6.64",
