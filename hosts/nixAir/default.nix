@@ -105,6 +105,17 @@ in
   my.cpuProfile.script = ./cpu-profile;
 
   my.zfs.pool = "mpool";
+  # ZFS native encryption: every dataset lives under mpool/crypt (AES-256-GCM,
+  # passphrase), whose key the initrd asks for (boot.zfs.requestEncryptionCredentials,
+  # on by default). Moved there by zfs-encrypt.sh; `zfs change-key mpool/crypt`
+  # changes the passphrase.
+  my.zfs.datasets = "mpool/crypt";
+
+  # The console keymap (Programmer Dvorak, from the xkb config) in the initrd
+  # too: the ZFS passphrase is typed there, and must come out as it does in
+  # the desktop's terminals.
+  console.earlySetup = true;
+
 
   # The power button is also the Touch ID key: a press meant for the fingerprint must not
   # power off. Holding it still forces the hardware off. Shutdown goes through the bar menu.

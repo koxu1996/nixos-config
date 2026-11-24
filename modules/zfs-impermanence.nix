@@ -5,12 +5,21 @@
 
 let
   pool = config.my.zfs.pool;
+  datasets = config.my.zfs.datasets;
 in
 {
   options.my.zfs.pool = lib.mkOption {
     type = lib.types.str;
     example = "rpool";
     description = "Name of the ZFS pool holding local/root, local/nix, local/tmp and safe/persist.";
+  };
+
+  options.my.zfs.datasets = lib.mkOption {
+    type = lib.types.str;
+    default = pool;
+    defaultText = lib.literalExpression "config.my.zfs.pool";
+    example = "mpool/crypt";
+    description = "The dataset local/ and safe/ are under: the pool itself, or an encrypted dataset in it.";
   };
 
   config = {
@@ -29,7 +38,7 @@ in
       unitConfig.DefaultDependencies = "no";
       serviceConfig.Type = "oneshot";
       script = ''
-        zfs rollback -r ${pool}/local/root@blank
+        zfs rollback -r ${datasets}/local/root@blank
       '';
     };
   };

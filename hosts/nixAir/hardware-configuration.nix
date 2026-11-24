@@ -1,13 +1,15 @@
 # nixAir — MacBook Air M2 13" (2022, j413ap). Kernel, initrd and boot chain
 # (m1n1 → U-Boot → systemd-boot) come from nixos-apple-silicon.
-{ ... }:
+{ config, ... }:
 
 let
   ids = import ./disk-ids.nix;
+  # Every dataset is under the encrypted mpool/crypt (see default.nix).
+  datasets = config.my.zfs.datasets;
 in
 {
   fileSystems."/" = {
-    device = "mpool/local/root";
+    device = "${datasets}/local/root";
     fsType = "zfs";
   };
 
@@ -20,26 +22,26 @@ in
   };
 
   fileSystems."/nix" = {
-    device = "mpool/local/nix";
+    device = "${datasets}/local/nix";
     fsType = "zfs";
   };
 
   fileSystems."/tmp" = {
-    device = "mpool/local/tmp";
+    device = "${datasets}/local/tmp";
     fsType = "zfs";
   };
 
   fileSystems."/persist" = {
-    device = "mpool/safe/persist";
+    device = "${datasets}/safe/persist";
     fsType = "zfs";
     neededForBoot = true;
   };
 
   # Copy of the old Arch install's backup SSD (home + system notes), to clean up
   # over time. Its own dataset: `zfs list` shows its size, `zfs destroy` drops it.
-  # Created by hand (`zfs create -o mountpoint=legacy mpool/safe/arch-backup`), not by disko.
+  # Created by hand (now mpool/crypt/safe/arch-backup, see zfs-encrypt.sh), not by disko.
   fileSystems."/persist/arch-backup" = {
-    device = "mpool/safe/arch-backup";
+    device = "${datasets}/safe/arch-backup";
     fsType = "zfs";
     options = [ "nofail" ]; # boot on without it (e.g. once destroyed)
   };
