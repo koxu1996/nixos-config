@@ -11,6 +11,9 @@ BarPopup {
     align: "right"
 
     readonly property int shadowPad: 18
+    // The widest tool row (glyph + title/subtitle + paddings): the card grows to fit it, so
+    // a long subtitle keeps its right padding instead of running into the edge.
+    property real widestRow: 0
 
     function toggle() { if (open) close(); else if (!PopupManager.justClosed("tools")) show(); }
 
@@ -64,7 +67,7 @@ BarPopup {
         id: card
 
         x: popup.shadowPad
-        width: 240
+        width: Math.max(240, popup.widestRow + 12)
         height: content.implicitHeight + 12
         radius: Theme.radiusLarge
         color: Theme.raised
@@ -154,6 +157,9 @@ BarPopup {
                                 x: 10
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 12
+                                // 10 on the left, 16 on the right.
+                                onImplicitWidthChanged: popup.widestRow = Math.max(popup.widestRow, implicitWidth + 10 + 16)
+                                Component.onCompleted: popup.widestRow = Math.max(popup.widestRow, implicitWidth + 10 + 16)
 
                                 AppGlyph {
                                     anchors.verticalCenter: parent.verticalCenter
