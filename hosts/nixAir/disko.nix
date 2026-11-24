@@ -41,15 +41,32 @@ in
       };
 
       datasets = {
+        # Encrypted parent of everything (AES-256-GCM, passphrase): the initrd
+        # asks for it at boot. disko reads the passphrase from /tmp/secret.key
+        # while formatting (write it there first, without a trailing newline:
+        # `printf %s 'passphrase' > /tmp/secret.key`), then switches the key to
+        # `prompt`. my.zfs.datasets (default.nix) points at it.
+        crypt = {
+          type = "zfs_fs";
+          options = {
+            mountpoint = "none";
+            canmount = "off";
+            encryption = "aes-256-gcm";
+            keyformat = "passphrase";
+            keylocation = "file:///tmp/secret.key";
+          };
+          postCreateHook = "zfs set keylocation=prompt mpool/crypt";
+        };
+
         # Container datasets - never mounted themselves.
-        local = {
+        "crypt/local" = {
           type = "zfs_fs";
           options = {
             mountpoint = "none";
             canmount = "off";
           };
         };
-        safe = {
+        "crypt/safe" = {
           type = "zfs_fs";
           options = {
             mountpoint = "none";
@@ -58,18 +75,18 @@ in
         };
 
         # Stateless root - rolled back to @blank on every boot (impermanence).
-        "local/root" = {
+        "crypt/local/root" = {
           type = "zfs_fs";
           mountpoint = "/";
           options.mountpoint = "legacy";
-          postCreateHook = "zfs snapshot mpool/local/root@blank";
+          postCreateHook = "zfs snapshot mpool/crypt/local/root@blank";
         };
-        "local/nix" = {
+        "crypt/local/nix" = {
           type = "zfs_fs";
           mountpoint = "/nix";
           options.mountpoint = "legacy";
         };
-        "local/tmp" = {
+        "crypt/local/tmp" = {
           type = "zfs_fs";
           mountpoint = "/tmp";
           options = {
@@ -81,7 +98,7 @@ in
         };
 
         # Persisted state (survives the root rollback).
-        "safe/persist" = {
+        "crypt/safe/persist" = {
           type = "zfs_fs";
           mountpoint = "/persist";
           options.mountpoint = "legacy";
