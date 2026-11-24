@@ -77,7 +77,8 @@ in
   # Tools the bar's scripts call (tools/screenshot.sh: hyprctl comes with Hyprland;
   # tools/share.sh: yazi from home/yazi.nix, LocalSend from home/default.nix;
   # FingerprintService.qml: gdbus, from glib).
-  config.home.packages = [ pkgs.jq pkgs.grim pkgs.slurp pkgs.wl-clipboard pkgs.libnotify pkgs.glib ];
+  # The launcher's emoji picker types the picked emoji with wtype.
+  config.home.packages = [ pkgs.jq pkgs.grim pkgs.slurp pkgs.wl-clipboard pkgs.libnotify pkgs.glib pkgs.wtype ];
 
   # Screen colour temperature through Hyprland's CTM protocol (also works on the Asahi
   # display, which has no gamma LUT). No hyprsunset profiles: the bar's Glow owns the
@@ -104,6 +105,10 @@ in
       cp -r ${./quickshell} $out
       chmod u+w $out
       cp $hostQmlPath $out/Host.qml
+      # The launcher's emoji picker (":" queries).
+      ${pkgs.python3}/bin/python3 -I ${./emoji-data.py} \
+        ${pkgs.unicode-emoji}/share/unicode/emoji/emoji-test.txt \
+        ${pkgs.cldr-annotations}/share/unicode/cldr/common > $out/emoji.json
     '' + (if agentUsage.enable then ''
       cp -r ${agentUsage.package}/share/omarchy/shell/{Commons,Ui,plugins} $out/
     '' else ''

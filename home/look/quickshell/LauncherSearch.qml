@@ -6,8 +6,11 @@ Item {
     id: root
 
     property alias text: input.text
+    // Emoji grid: ←/→ move the selection instead of the text cursor.
+    property bool gridKeys: false
 
-    signal moved(int delta)
+    // vertical: ↑/↓ (and Ctrl+N/K), which move by a whole row in a grid; Tab and ←/→ by one.
+    signal moved(int delta, bool vertical)
     signal accepted()
     signal escaped()
 
@@ -76,11 +79,15 @@ Item {
             Keys.onPressed: event => {
                 const ctrl = event.modifiers & Qt.ControlModifier;
                 const shift = event.modifiers & Qt.ShiftModifier;
-                if (event.key === Qt.Key_Down || (event.key === Qt.Key_Tab && !shift) || (ctrl && event.key === Qt.Key_N))
-                    root.moved(1);
-                else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab
-                         || (event.key === Qt.Key_Tab && shift) || (ctrl && event.key === Qt.Key_K))
-                    root.moved(-1);
+                if (event.key === Qt.Key_Down || (ctrl && event.key === Qt.Key_N))
+                    root.moved(1, true);
+                else if (event.key === Qt.Key_Up || (ctrl && event.key === Qt.Key_K))
+                    root.moved(-1, true);
+                else if ((event.key === Qt.Key_Tab && !shift) || (root.gridKeys && event.key === Qt.Key_Right))
+                    root.moved(1, false);
+                else if (event.key === Qt.Key_Backtab || (event.key === Qt.Key_Tab && shift)
+                         || (root.gridKeys && event.key === Qt.Key_Left))
+                    root.moved(-1, false);
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                     root.accepted();
                 else if (event.key === Qt.Key_Escape)

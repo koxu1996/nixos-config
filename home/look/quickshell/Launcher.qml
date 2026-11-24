@@ -1,6 +1,8 @@
 // Launcher.qml: app launcher on the overlay layer of the focused screen, with a dim scrim.
 // Pinned apps (launcher.json), then every command on PATH, fuzzy-filtered as you type;
-// "Run <query> in a shell" when nothing matches. Data and launching: LauncherService.qml.
+// "Run <query> in a shell" when nothing matches. A query starting with ":" is an emoji search
+// instead (":thumbs"): a grid, and Enter types the emoji into the focused window.
+// Data and launching: LauncherService.qml.
 // Toggle: `quickshell ipc -c bar call launcher toggle` (Super+D in hyprland.nix).
 // One instance in shell.qml (not per screen). Checked against Quickshell 0.3.0.
 import QtQuick
@@ -20,14 +22,20 @@ PanelWindow {
     property string query: ""
     property int selected: 0
 
-    readonly property var results: LauncherService.search(query)
+    readonly property bool emojiMode: query.startsWith(":")
+    readonly property var emojiResults: emojiMode ? LauncherService.searchEmoji(query.slice(1)) : []
+    readonly property var selectedEmoji: emojiMode ? emojiResults[selected] ?? null : null
+
+    readonly property var results: emojiMode ? { pinned: [], commands: [], best: 0 } : LauncherService.search(query)
     readonly property var pinnedResults: results.pinned
     readonly property var commandResults: results.commands
-    readonly property bool fallback: query.trim() !== "" && pinnedResults.length === 0 && commandResults.length === 0
-    readonly property int count: fallback ? 1 : pinnedResults.length + commandResults.length
+    readonly property bool fallback: !emojiMode && query.trim() !== "" && pinnedResults.length === 0 && commandResults.length === 0
+    readonly property int count: emojiMode ? emojiResults.length
+                                : fallback ? 1 : pinnedResults.length + commandResults.length
 
     // New results start on the best match (the first pinned app for an empty query).
     onResultsChanged: select(results.best)
+    onEmojiResultsChanged: if (emojiMode) select(0)
 
     function select(i) {
         selected = Math.max(0, Math.min(count - 1, i));
@@ -35,12 +43,20 @@ PanelWindow {
     }
 
     function revealSelected() {
+        if (emojiMode) { emojiGrid.positionViewAtIndex(selected, GridView.Contain); return; }
         const c = selected - pinnedResults.length;
         if (c >= 0 && !fallback) commandList.positionViewAtIndex(c, ListView.Contain);
         else commandList.positionViewAtBeginning();
     }
 
     function activate(i) {
+        if (emojiMode) {
+            const e = emojiResults[i];
+            if (!e) return;
+            close();
+            LauncherService.typeEmoji(e[0]);
+            return;
+        }
         if (fallback) LauncherService.run(query.trim());
         else if (i < pinnedResults.length) LauncherService.launchPinned(pinnedResults[i].app);
         else if (i - pinnedResults.length < commandResults.length) LauncherService.run(commandResults[i - pinnedResults.length].name);
@@ -146,8 +162,11 @@ PanelWindow {
                 LauncherSearch {
                     id: search
                     Layout.fillWidth: true
+                    gridKeys: launcher.emojiMode
                     onTextChanged: launcher.query = text
-                    onMoved: delta => launcher.select(launcher.selected + delta)
+                    // In the emoji grid ↑/↓ move by a row.
+                    onMoved: (delta, vertical) => launcher.select(launcher.selected
+                        + (launcher.emojiMode && vertical ? delta * emojiGrid.columns : delta))
                     onAccepted: launcher.activate(launcher.selected)
                     onEscaped: launcher.close()
                 }
@@ -155,10 +174,75 @@ PanelWindow {
                 // ---- 2. Pinned + commands: one scrolling list ----
                 // Pinned apps and the "COMMANDS" heading are the list's header, so everything
                 // scrolls together; the commands below stay virtualized (ListView).
+                // ---- 2b. Emoji grid (":" queries) ----
+                GridView {
+                    id: emojiGrid
+
+                    readonly property int columns: Math.max(1, Math.floor(width / cellWidth))
+
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: launcher.emojiMode
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    cellWidth: 51
+                    cellHeight: 51
+                    model: launcher.emojiMode ? launcher.emojiResults : []
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        readonly property bool current: launcher.selected === index
+
+                        width: emojiGrid.cellWidth - 3
+                        height: emojiGrid.cellHeight - 3
+                        radius: Theme.radiusSmall
+                        color: current ? Theme.accentBg : cellMouse.containsMouse ? Theme.hover : "transparent"
+                        border.width: current ? Theme.borderWidth : 0
+                        border.color: Theme.alpha(Theme.accent, 0.5)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData[0]
+                            font.family: "Noto Color Emoji"
+                            font.pixelSize: 26
+                        }
+
+                        MouseArea {
+                            id: cellMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: launcher.activate(index)
+                        }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: launcher.emojiMode && launcher.emojiResults.length === 0
+                        text: LauncherService.emoji.length === 0 ? "Emoji list not loaded" : "No emoji match"
+                        color: Theme.textDisabled
+                        font.family: Theme.sansFont
+                        font.pixelSize: Theme.fontSize
+                    }
+
+                    // Thin scrollbar.
+                    Rectangle {
+                        anchors.right: parent.right
+                        y: emojiGrid.visibleArea.yPosition * emojiGrid.height
+                        width: 3
+                        height: Math.max(20, emojiGrid.visibleArea.heightRatio * emojiGrid.height)
+                        radius: 1.5
+                        color: Theme.border
+                        visible: emojiGrid.visibleArea.heightRatio < 1
+                    }
+                }
+
                 ListView {
                     id: commandList
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    visible: !launcher.emojiMode
                     clip: true
                     reuseItems: true
                     boundsBehavior: Flickable.StopAtBounds
@@ -293,11 +377,31 @@ PanelWindow {
                         color: Theme.borderSubtle
                     }
 
+                    Item {
+                        width: parent.width
+                        height: hints.implicitHeight
+
+                    // The selected emoji's name, on the right (emoji mode).
+                    Text {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, parent.width - hints.implicitWidth - 16)
+                        elide: Text.ElideRight
+                        visible: launcher.selectedEmoji !== null
+                        text: launcher.selectedEmoji ? launcher.selectedEmoji[1] : ""
+                        color: Theme.textSecondary
+                        font.family: Theme.sansFont
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
                     Row {
+                        id: hints
                         spacing: 16
 
                         Repeater {
-                            model: [["↑↓", "select"], ["↵", "launch"], ["esc", "close"]]
+                            model: launcher.emojiMode
+                                ? [["↑↓←→", "select"], ["↵", "type"], ["esc", "close"]]
+                                : [["↑↓", "select"], ["↵", "launch"], [":", "emoji"], ["esc", "close"]]
 
                             delegate: Text {
                                 required property var modelData
@@ -308,6 +412,7 @@ PanelWindow {
                                 font.pixelSize: Theme.fontSizeSmall
                             }
                         }
+                    }
                     }
                 }
             }

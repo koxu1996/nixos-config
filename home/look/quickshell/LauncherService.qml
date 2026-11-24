@@ -168,6 +168,48 @@ Singleton {
         return open ? out + "</font>" : out;
     }
 
+    // ---- Emoji ----------------------------------------------------------------------
+    // [[emoji, name, keywords], ...] from emoji.json, generated at build time from Unicode's
+    // emoji-test.txt and CLDR's English keywords (home/look/emoji-data.py), in picker order.
+    property var emoji: []
+
+    FileView {
+        path: Quickshell.shellDir + "/emoji.json"
+        onLoaded: {
+            try { service.emoji = JSON.parse(text()); } catch (e) { service.emoji = []; }
+        }
+    }
+
+    // Every word of the query must start a word of the name or keywords ("thu up" finds
+    // 👍). Name matches rank first, then keyword matches; ties keep picker order.
+    function searchEmoji(query) {
+        const words = query.trim().toLowerCase().split(/\s+/).filter(w => w !== "");
+        if (words.length === 0) return emoji;
+        const hits = [];
+        for (let i = 0; i < emoji.length; i++) {
+            const e = emoji[i];
+            const nameWords = e[1].split(/[\s:,-]+/), keyWords = e[2].split(" ");
+            let score = 0, ok = true;
+            for (const w of words) {
+                if (nameWords.includes(w)) score += 13; // a whole word: "heart" ranks ❤️ above 🥰 (hearts)
+                else if (nameWords.some(n => n.startsWith(w))) score += 10;
+                else if (keyWords.some(k => k.startsWith(w))) score += 4;
+                else { ok = false; break; }
+            }
+            if (!ok) continue;
+            if (e[1] === words.join(" ")) score += 20;
+            hits.push({ e: e, score: score, i: i });
+        }
+        hits.sort((a, b) => (b.score - a.score) || (a.i - b.i));
+        return hits.map(h => h.e);
+    }
+
+    // Types the emoji into the window that gets focus back once the launcher has closed
+    // (wtype, through Wayland's virtual keyboard). The clipboard stays untouched.
+    function typeEmoji(e) {
+        spawn(["sh", "-c", 'sleep 0.2; exec wtype -- "$1"', "sh", e]);
+    }
+
     // ---- Launch ---------------------------------------------------------------------
     // Everything is started in its own transient systemd scope. Started directly, an app
     // would live in quickshell.service's cgroup and be killed whenever the bar restarts.
