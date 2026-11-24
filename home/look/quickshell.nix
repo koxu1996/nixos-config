@@ -78,7 +78,37 @@ in
   # tools/share.sh: yazi from home/yazi.nix, LocalSend from home/default.nix;
   # FingerprintService.qml: gdbus, from glib).
   # The launcher's emoji picker types the picked emoji with wtype.
-  config.home.packages = [ pkgs.jq pkgs.grim pkgs.slurp pkgs.wl-clipboard pkgs.libnotify pkgs.glib pkgs.wtype ];
+  # ClipboardService.qml: cliphist.
+  config.home.packages = [ pkgs.jq pkgs.grim pkgs.slurp pkgs.wl-clipboard pkgs.libnotify pkgs.glib pkgs.wtype pkgs.cliphist ];
+
+  # Clipboard history (the bar's ClipboardChip): every copied text, in RAM until reboot, the
+  # last 200 (andrew is uid 1000 everywhere); images separately, the last 20. Clips marked sensitive (x-kde-passwordManagerHint: pkee, browsers'
+  # password managers) are skipped by cliphist: wl-paste reports them as CLIPBOARD_STATE.
+  # Its settings: ~/.config/cliphist/config, next to the bar's config files below.
+  config.systemd.user.services.cliphist-text = {
+    Unit = {
+      Description = "Clipboard history (cliphist), text";
+      PartOf = [ "hyprland-session.target" ];
+      After = [ "hyprland-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "hyprland-session.target" ];
+  };
+  config.systemd.user.services.cliphist-images = {
+    Unit = {
+      Description = "Clipboard history (cliphist), images";
+      PartOf = [ "hyprland-session.target" ];
+      After = [ "hyprland-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type image --watch ${pkgs.cliphist}/bin/cliphist -config-path %h/.config/cliphist/images store";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "hyprland-session.target" ];
+  };
 
   # Screen colour temperature through Hyprland's CTM protocol (also works on the Asahi
   # display, which has no gamma LUT). No hyprsunset profiles: the bar's Glow owns the
@@ -97,6 +127,16 @@ in
       "quickshell/launcher/launcher.json" = "launcher.json"; # pinned apps
       "quickshell/glow/profiles.json" = "glow-profiles.json"; # night-light schedule
       "quickshell/clock/config.json" = "clock-config.json"; # time zones
+    } // {
+      "cliphist/config".text = ''
+        db-path /run/user/1000/cliphist/db
+        max-items 200
+      '';
+      # Images: their own database, the last 20 (screenshots are MBs each, in RAM).
+      "cliphist/images".text = ''
+        db-path /run/user/1000/cliphist/images.db
+        max-items 20
+      '';
     };
 
   config.my.look = {
