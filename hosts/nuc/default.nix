@@ -8,6 +8,7 @@
   imports = [
     ./disko.nix
     ../../modules/zfs-impermanence.nix
+    ./monero.nix # Silk archive node, see the file.
   ];
 
   # Hardware (drivers, CPU microcode, firmware) from the nixos-facter scan taken in the

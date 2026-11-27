@@ -35,6 +35,10 @@
     # own nixpkgs, and following this one would rebuild them.
     aztec-nahui.url = "git+ssh://andrew@nixvps/home/andrew/git/aztec-nahui.git";
     # Apple Silicon (Asahi) kernel, firmware and boot support for nixAir.
+    # silk (private): Silk's NixOS modules (silk-router, silk-monerod-front) for floki. git+ssh like
+    # clutch; never in an auto-update input list (hosts without the key would fail to fetch it).
+    silk.url = "git+ssh://git@github.com/koxu1996/silk?ref=develop";
+    silk.inputs.nixpkgs.follows = "nixpkgs";
     nixos-apple-silicon.url = "github:nix-community/nixos-apple-silicon";
     nixos-apple-silicon.inputs.nixpkgs.follows = "nixpkgs";
     # Dynamic cursor.
@@ -132,6 +136,18 @@
         ./modules/hardening.nix
         ./modules/auto-update.nix
         ./hosts/nuc
+      ];
+    };
+
+    # floki: FlokiNET Iceland VPS (1 vCPU, 1 GB). Silk Router + the public front of the
+    # Monero node on nuc (hosts/floki/default.nix). Built on nuc, pushed with --target-host.
+    nixosConfigurations.floki = nixpkgs.lib.nixosSystem {
+      specialArgs = { inherit (inputs) silk; };
+      modules = [
+        { nixpkgs.hostPlatform = "x86_64-linux"; }
+        disko.nixosModules.disko
+        ./modules/hardening.nix
+        ./hosts/floki
       ];
     };
 

@@ -14,7 +14,7 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./aztec-prover.nix # The Aztec prover stack as services (~/aztec-nahui/NIXOS.md).
+    # Aztec prover stack removed for good (owner, 2026-11-27); aztec-prover.nix kept for history.
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -28,7 +28,6 @@
     enable = true;
     operation = "switch";
     dates = "*-*-* 04:00";
-    extraFlags = [ "--override-input" "aztec-nahui" "git+file:///home/andrew/aztec-nahui?ref=refs/heads/master" ];
   };
   networking.hosts = { "127.0.0.1" = [ "attic.bron.ski" ]; };
 

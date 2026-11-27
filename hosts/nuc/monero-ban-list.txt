@@ -1,0 +1,148 @@
+# Mining-pool nodes, for services.silk-monerod.banMiningPools (off by default).
+#
+# Recovered from k8s/monerod-ban-list.yaml as removed in 29d50f65 (PR #298):
+# the IPv4 addresses that mining-pool stratum/node hostnames resolved to on
+# 2026-11-26, from the old production host. '#' lines name the hostnames that
+# resolved to the address below them. Hostname source list: git show
+# 29d50f65^:tools/monerod/pool-hostnames.txt
+#
+# What it is for: a host provider that counts P2P links to pool-run nodes as
+# mining. FlokiNET's terms allow a node, so this is hygiene, not compliance.
+# It is stale the day after it was resolved: pools move, GeoDNS answers
+# differ per vantage point, and p2pool has no central nodes at all.
+# Resolved 2026-11-26: 67 addresses. '#' lines name the hostnames that
+# resolved to the address below them.
+# xmr-asia1.nanopool.org
+15.235.206.27
+# xmr-asia1.nanopool.org
+15.235.206.252
+# xmr-asia1.nanopool.org
+15.235.207.96
+# xmr-us.kryptex.network
+40.160.29.14
+# xmr-us-west1.nanopool.org
+45.76.65.223
+# pool.hashvault.pro
+45.77.67.39
+# au.fastpool.xyz
+46.250.241.0
+# jp.fastpool.xyz
+46.250.249.252
+# xmr.skypool.org
+47.244.56.9
+# xmr.pool.minergate.com
+49.12.80.38
+# xmr.pool.minergate.com
+49.12.80.39
+# xmr.pool.minergate.com
+49.12.80.40
+# xmr-eu2.nanopool.org
+51.68.137.186
+# xmr-us-east1.nanopool.org
+51.79.71.77
+# xmr-eu2.nanopool.org
+51.89.22.137
+# xmr-eu1.nanopool.org
+51.89.23.91
+# xmr-eu2.nanopool.org
+51.195.43.17
+# xmr-eu.kryptex.network xmr.kryptex.network xmr-sg.kryptex.network
+51.195.127.124
+# xmr-eu2.nanopool.org
+51.195.138.197
+# xmr-eu2.nanopool.org
+51.210.150.92
+# xmr-us-east1.nanopool.org
+51.222.12.201
+# xmr-us-east1.nanopool.org
+51.222.106.253
+# xmr-us-east1.nanopool.org
+51.222.200.133
+# mine.c3pool.com auto.c3pool.org
+52.128.242.90
+# monero.crypto-pool.fr
+54.37.84.221
+# xmr-eu1.nanopool.org
+54.37.137.114
+# xmr-eu2.nanopool.org
+54.37.231.22
+# xmr-eu1.nanopool.org
+54.37.232.103
+# xmr-eu1.nanopool.org
+54.38.55.91
+# xmr-eu2.nanopool.org
+54.38.240.253
+# xmr-eu2.nanopool.org
+57.128.200.64
+# xmr-eu1.nanopool.org
+57.129.0.47
+# xmr-eu1.nanopool.org
+57.129.69.132
+# xmrpool.eu
+57.129.130.178
+# xmr-eu2.nanopool.org
+57.131.13.91
+# xmr-eu1.nanopool.org
+57.131.34.149
+# pool.hashvault.pro
+70.34.214.138
+# uk.fastpool.xyz
+81.0.219.142
+# gulf.moneroocean.stream
+103.7.55.233
+# xmr-us-west1.nanopool.org
+104.238.180.207
+# xmr-eu.kryptex.network xmr.kryptex.network xmr-sg.kryptex.network
+135.125.145.1
+# xmr-au1.nanopool.org
+139.99.134.50
+# xmr-jp1.nanopool.org
+139.162.81.90
+# xmr-eu1.nanopool.org
+141.94.23.83
+# xmr-eu1.nanopool.org
+141.94.250.96
+# pool.supportxmr.com
+141.95.72.59
+# pool.supportxmr.com
+141.95.72.60
+# pool.supportxmr.com
+141.95.72.61
+# monero.herominers.com au.monero.herominers.com br.monero.herominers.com ca.monero.herominers.com de.monero.herominers.com fi.monero.herominers.com hk.monero.herominers.com in.monero.herominers.com kr.monero.herominers.com ru.monero.herominers.com sg.monero.herominers.com tr.monero.herominers.com us2.monero.herominers.com us.monero.herominers.com
+141.95.126.31
+# xmr-eu1.nanopool.org
+141.227.129.198
+# xmr-eu2.nanopool.org
+141.227.129.228
+# xmr-eu1.nanopool.org
+141.227.137.103
+# xmr.zeropool.io
+142.204.82.88
+# de.fastpool.xyz node.fastpool.xyz
+144.91.88.92
+# xmr-eu1.nanopool.org
+146.59.151.2
+# xmr-eu1.nanopool.org
+146.59.154.106
+# pool.xmr.pt
+148.63.215.132
+# xmr-eu1.nanopool.org
+162.19.224.121
+# xmr-eu2.nanopool.org
+162.19.241.210
+# xmr-asia1.nanopool.org
+172.104.165.191
+# xmr-jp1.nanopool.org
+172.105.211.250
+# xmr-asia1.nanopool.org
+172.236.129.252
+# xmr-asia1.nanopool.org
+172.236.157.81
+# asia.fastpool.xyz sg.fastpool.xyz xmr.fastpool.xyz
+194.233.68.213
+# us.fastpool.xyz
+207.244.240.82
+# rx.unmineable.com
+209.38.61.60
+# eu.fastpool.xyz fastpool.xyz
+213.91.128.133
