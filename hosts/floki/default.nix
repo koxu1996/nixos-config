@@ -1,4 +1,4 @@
-# floki: FlokiNET Iceland VPS I (1 vCPU, 1 GB RAM, 20 GB, 1 TB/month). Runs:
+# floki: FlokiNET Iceland VPS II (2 vCPU, 2 GB RAM, 50 GB, 2 TB/month). Runs:
 #   - router.silkmoney.net: the Silk Router (tor bridge + websocat + caddy), silk-router module;
 #   - node.silkmoney.net: the public face of the Monero archive node on nuc, reached over
 #     Tailscale (silk-monerod-front: caddy proxy, 2 MB/s cap, monthly traffic guard).
@@ -56,14 +56,14 @@
   # nuc's restricted RPC over it.
   services.tailscale.enable = true;
 
-  zramSwap.enable = true; # 1 GB RAM.
+  zramSwap.enable = true; # 2 GB RAM.
   services.earlyoom.enable = true;
 
   services.silk-router = {
     enable = true;
     domain = "router.silkmoney.net";
     acmeEmail = "ops@silkmoney.net";
-    monthlyLimit = "400 GBytes"; # tor's own accounting; the host total is guarded below.
+    monthlyLimit = "800 GBytes"; # tor's own accounting; the host total is guarded below.
     limits.connectionsPerIp = 8; # Shared firewall limit with the node front (same source IP rules).
   };
 
@@ -74,7 +74,7 @@
     upstream = "100.94.234.59:18089"; # nuc's Tailscale IP, restricted RPC.
     upstreamInterface = "tailscale0";
     rateLimit = 2 * 1000 * 1000; # bytes/s (2 MB/s)
-    monthlyBudgetGB = 850; # whole uplink, rx+tx, of the 1 TB plan.
+    monthlyBudgetGB = 1700; # whole uplink, rx+tx, of the 2 TB plan.
     maxConnectionsPerIp = 8;
   };
 

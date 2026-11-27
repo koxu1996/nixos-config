@@ -139,7 +139,7 @@
       ];
     };
 
-    # floki: FlokiNET Iceland VPS (1 vCPU, 1 GB). Silk Router + the public front of the
+    # floki: FlokiNET Iceland VPS II (2 vCPU, 2 GB). Silk Router + the public front of the
     # Monero node on nuc (hosts/floki/default.nix). Built on nuc, pushed with --target-host.
     nixosConfigurations.floki = nixpkgs.lib.nixosSystem {
       specialArgs = { inherit (inputs) silk; };
