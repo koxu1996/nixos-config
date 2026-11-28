@@ -33,8 +33,16 @@
 
   networking.firewall.allowedTCPPorts = [ 18080 ];
 
-  # The chain (~250 GB and growing) lives on /persist, which survives the root rollback.
-  environment.persistence."/persist".directories = [
-    { directory = "/var/lib/monero"; user = "monero"; group = "monero"; mode = "0700"; }
-  ];
+  # The chain (~250 GB and growing) has its own dataset, not the shared /persist one: LMDB
+  # writes 4K pages at random, and 128K records (persist's default) turned each into a
+  # 128K rewrite. rpool/safe/monero: recordsize=16K, compression=off (the chain barely
+  # compresses), atime=off, mountpoint=legacy. Created by hand on 2026-11-28 with
+  #   zfs create -o mountpoint=legacy -o recordsize=16K -o compression=off -o atime=off rpool/safe/monero
+  # and declared in disko.nix for a reinstall. It lives under rpool/safe, so it survives the
+  # root rollback like /persist does.
+  fileSystems."/var/lib/monero" = {
+    device = "rpool/safe/monero";
+    fsType = "zfs";
+  };
+  systemd.services.monero.unitConfig.RequiresMountsFor = [ "/var/lib/monero" ];
 }

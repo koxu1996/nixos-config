@@ -86,6 +86,13 @@
           mountpoint = "/persist";
           options.mountpoint = "legacy";
         };
+        # Monero chain (hosts/nuc/monero.nix): LMDB-friendly records, nothing to compress.
+        # disko mounts it at /var/lib/monero; monero.nix declares the same mount.
+        "safe/monero" = {
+          type = "zfs_fs";
+          mountpoint = "/var/lib/monero";
+          options = { mountpoint = "legacy"; recordsize = "16K"; compression = "off"; atime = "off"; };
+        };
       };
     };
   };
