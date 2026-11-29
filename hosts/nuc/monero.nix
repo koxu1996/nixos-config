@@ -5,8 +5,8 @@
 #     tailscale0 (trusted), so LAN/WAN cannot reach it.
 #   - full RPC 18081: localhost only.
 # Ban list: the mining-pool IPs from silk nix/silk-monerod/mining-pools.txt (the list that
-# kept netcup happy); add the Monero Research Lab spy-node list here once pinned.
-{ ... }:
+# kept netcup happy), plus the Monero Research Lab spy-node list pinned in mrl-ban-list.txt.
+{ pkgs, ... }:
 {
   services.monero = {
     enable = true;
@@ -15,7 +15,10 @@
     rpc.address = "127.0.0.1";
     rpc.port = 18081;
     limits.upload = 2048; # kB/s, about 2 MB/s: keeps the home uplink usable.
-    banlist = ./monero-ban-list.txt;
+    banlist = pkgs.concatText "monero-ban-list" [
+      ./monero-ban-list.txt
+      ./mrl-ban-list.txt
+    ];
     extraConfig = ''
       p2p-bind-port=18080
       rpc-restricted-bind-ip=0.0.0.0
