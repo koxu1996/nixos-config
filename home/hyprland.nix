@@ -307,7 +307,13 @@ in
       -- Except pinentry and the linux-passkey dialog (confirm for sudo, gpg signing): a
       -- short-lived dialog asked for from the terminal itself, so it stays on top of it.
       local function evict_from_dropterm(w)
-        if not w or w.class == "dropterm" then return end
+        if not w then return end
+        -- A freshly started drop-down (after the last one was closed) maps on its special
+        -- workspace without taking focus (no active border), so focus it once it's open.
+        if w.class == "dropterm" then
+          hl.dispatch(hl.dsp.focus({ window = w }))
+          return
+        end
         if w.class and (w.class:find("pinentry") or w.class == "io.github.koxu1996.LinuxPasskey.Dialog") then return end
         local ws = w.workspace
         if not (ws and ws.special and ws.name == "special:dropterm") then return end
