@@ -1,6 +1,6 @@
 // Volume.qml: MacBook Air (J413, Asahi) audio for the Quickshell bar.
-// Output: only the DSP speaker sink ("MacBook Air J413 Speakers",
-// node audio_effect.j413-convolver), never the raw ALSA speaker output.
+// Output: VolumeService's sink (the default one, e.g. the headphone jack or Bluetooth; for
+// the speakers only the DSP sink, never the raw ALSA speaker output), on its even-in-dB curve.
 // Input: the default audio source (microphone), switchable in the popover.
 // Checked against Quickshell 0.3.0. Use it as `Volume {}` inside the bar's PanelWindow.
 // Colours, radii, fonts and timings come from Theme.qml.
@@ -14,28 +14,9 @@ Item {
     id: root
 
     // ---- Sink --------------------------------------------------------------
-    // The raw speaker output must never be driven directly (no DSP, no limiter).
-    function isRawSpeaker(node) {
-        const text = `${node.name} ${node.description} ${node.nickname}`;
-        return node.name.startsWith("alsa_output.") && /speaker|j413|pro-output/i.test(text);
-    }
-
-    readonly property PwNode dspSink: {
-        for (const node of Pipewire.nodes.values) {
-            if (node.audio && node.isSink && !node.isStream
-                    && node.description.includes("J413") && !isRawSpeaker(node))
-                return node;
-        }
-        return null;
-    }
-
-    readonly property PwNode sink: {
-        if (dspSink) return dspSink;
-        const fallback = Pipewire.defaultAudioSink;
-        return fallback && !isRawSpeaker(fallback) ? fallback : null;
-    }
-
-    readonly property bool isDsp: sink !== null && sink === dspSink
+    // Which output, and the volume curve: VolumeService (shared with the volume keys).
+    readonly property PwNode sink: VolumeService.sink
+    readonly property bool isDsp: VolumeService.isDsp
 
     // ---- Source (microphone) ---------------------------------------------------
     readonly property var sources: Pipewire.nodes.values.filter(
@@ -74,28 +55,18 @@ Item {
         objects: [root.sink, root.source].filter(node => node !== null)
     }
 
-    readonly property bool available: sink?.audio != null
-    readonly property real volume: available ? Math.max(0, Math.min(1, sink.audio.volume)) : 0
-    readonly property bool muted: available && sink.audio.muted
-    readonly property bool silent: !available || muted || volume <= 0.001
-    readonly property int percent: Math.round(volume * 100)
+    // The slider level (even in dB), not PipeWire's own volume: see VolumeService.
+    readonly property bool available: VolumeService.available
+    readonly property real volume: VolumeService.level
+    readonly property bool muted: VolumeService.muted
+    readonly property bool silent: VolumeService.silent
+    readonly property int percent: VolumeService.percent
     // 0, 1 or 2 sound waves; -1 = speaker with a cross.
-    readonly property int waves: silent ? -1 : volume < 0.34 ? 0 : volume < 0.67 ? 1 : 2
+    readonly property int waves: VolumeService.waves
 
-    function setVolume(v, unmute) {
-        if (!available) return;
-        const clamped = Math.max(0, Math.min(1, v)); // no over-amplification
-        sink.audio.volume = clamped;
-        if (unmute && clamped > 0 && sink.audio.muted) sink.audio.muted = false;
-    }
-
-    function stepVolume(delta) {
-        setVolume(Math.round((volume + delta) * 20) / 20, false);
-    }
-
-    function toggleMute() {
-        if (available) sink.audio.muted = !sink.audio.muted;
-    }
+    function setVolume(v, unmute) { VolumeService.setLevel(v, unmute); }
+    function stepVolume(delta) { VolumeService.stepLevel(delta); }
+    function toggleMute() { VolumeService.toggleMute(); }
 
     // ---- OSD trigger -------------------------------------------------------
     // Shows on volume/mute changes made while the popover is closed (scroll,

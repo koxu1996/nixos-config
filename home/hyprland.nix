@@ -369,21 +369,20 @@ in
       hl.bind(key("", "Print"), hl.dsp.exec_cmd(tools .. "screenshot region"))
       hl.bind(key("SHIFT", "Print"), hl.dsp.exec_cmd(tools .. "screenshot window"))
 
-      -- Volume bindings, allowed to work when screen is locked.
+      -- Volume: through the bar (VolumeService.qml), so the keys pick the same output as its
+      -- slider (never the MacBook's raw speakers) and step along its curve (3 dB per step,
+      -- never above its top). Allowed while the screen is locked.
+      local volume_keys = "quickshell ipc -c bar call volume "
       local volume = { locked = true, repeating = true }
-      hl.bind(key("SHIFT", "Next"), hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), volume)
-      hl.bind(key("SHIFT", "Prior"), hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), volume)
-      hl.bind(key("SHIFT", "Home"), hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), volume)
+      hl.bind(key("SHIFT", "Next"), hl.dsp.exec_cmd(volume_keys .. "up"), volume)
+      hl.bind(key("SHIFT", "Prior"), hl.dsp.exec_cmd(volume_keys .. "down"), volume)
+      hl.bind(key("SHIFT", "Home"), hl.dsp.exec_cmd(volume_keys .. "mute"), volume)
       hl.bind(key("SHIFT", "End"), hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), volume)
 
-      -- Media keys: on the MacBook always the J413 DSP speaker sink (never the raw speakers).
-      -- wpctl only takes numeric ids, which change across restarts, so look it up by node name.
-      -- Hosts without that sink (nixPC) use the default sink.
-      local j413 = [[id=$(wpctl status -n | sed -n 's/^[^0-9]*\([0-9][0-9]*\)\. audio_effect\.j413-convolver .*/\1/p' | head -1); [ -n "$id" ] || id=@DEFAULT_AUDIO_SINK@; ]]
       local media = { locked = true, repeating = true }
-      hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(j413 .. [[wpctl set-volume -l 1.0 "$id" 5%+]]), media)
-      hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(j413 .. [[wpctl set-volume "$id" 5%-]]), media)
-      hl.bind("XF86AudioMute", hl.dsp.exec_cmd(j413 .. [[wpctl set-mute "$id" toggle]]), { locked = true })
+      hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(volume_keys .. "up"), media)
+      hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(volume_keys .. "down"), media)
+      hl.bind("XF86AudioMute", hl.dsp.exec_cmd(volume_keys .. "mute"), { locked = true })
 
       -- Play/pause, next, previous: through the Quickshell bar (MediaService), so the keys
       -- drive the same player as the media widget (playerctl picks its own).
