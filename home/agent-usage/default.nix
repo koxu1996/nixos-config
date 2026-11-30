@@ -206,7 +206,7 @@ in
 
     terminal = lib.mkOption {
       type = lib.types.str;
-      default = "alacritty";
+      default = "kitty";
       description = "$TERMINAL for the shims that open a terminal (omarchy-launch-tui), unless already set.";
     };
 

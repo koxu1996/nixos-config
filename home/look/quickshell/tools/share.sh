@@ -17,7 +17,7 @@ fail() {
 chosen=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/share-pick-XXXXXX")
 trap 'rm -f "$chosen" "$chosen.cwd"' EXIT
 choose() {
-    alacritty --class filechooser --title "$1" -e yazi --chooser-file="$chosen" ${2:+--cwd-file="$chosen.cwd"} "$HOME" || true
+    kitty --class filechooser --title "$1" yazi --chooser-file="$chosen" ${2:+--cwd-file="$chosen.cwd"} "$HOME" || true
 }
 
 paths=()

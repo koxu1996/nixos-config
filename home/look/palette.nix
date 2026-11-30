@@ -1,5 +1,5 @@
 # The Quickshell bar's palette (quickshell/Theme.qml), for everything else that wants to
-# match it: Alacritty, tmux, the zsh prompt (terminal.nix).
+# match it: kitty, tmux, the zsh prompt (terminal.nix).
 {
   base = "#12151b"; raised = "#161a21"; raisedHigh = "#1b2028"; inset = "#0c0e12";
   border = "#2a2f38"; borderSubtle = "#22262e"; track = "#252a32";

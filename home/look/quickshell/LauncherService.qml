@@ -218,10 +218,10 @@ Singleton {
     }
 
     // A desktop entry's command (field codes already resolved by Quickshell); terminal apps
-    // run in alacritty.
+    // run in kitty.
     function launchEntry(entry) {
         const argv = Array.from(entry.command);
-        spawn(entry.runInTerminal ? ["alacritty", "-e"].concat(argv) : argv);
+        spawn(entry.runInTerminal ? ["kitty"].concat(argv) : argv);
     }
 
     function launchPinned(app) {

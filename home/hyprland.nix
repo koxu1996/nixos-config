@@ -123,7 +123,7 @@ in
       -------------------
 
       -- Preferred terminal emulator (configured in home/look/terminal.nix).
-      local terminal = "alacritty"
+      local terminal = "kitty"
 
       -- Application launcher: the Quickshell bar's Launcher.qml.
       local launcher = "quickshell ipc -c bar call launcher toggle"
@@ -270,7 +270,7 @@ in
       -- on Dvorak). --db explicitly: Home Manager's session variables (PKEE_DB) don't reach Hyprland.
       hl.bind(key(mainMod, "p"), hl.dsp.exec_cmd("${lib.getExe config.programs.pkee.package} --db ${config.programs.pkee.database}"))
 
-      -- Drop-down terminal on ` (backtick): Alacritty running tmux session "drop" (so it
+      -- Drop-down terminal on ` (backtick): kitty running tmux session "drop" (so it
       -- survives toggles), on the special workspace "dropterm". Started on first use; the
       -- window rule "dropterm" below puts it there and styles it.
       local function toggle_dropterm()
@@ -282,7 +282,7 @@ in
         end
         -- Not running yet: start it (the rule puts it on the special workspace) and show
         -- that workspace, which a new window landing there doesn't do by itself.
-        hl.exec_cmd("alacritty --class dropterm -o window.opacity=1.0 -e tmux new-session -A -s drop") -- opaque, unlike normal windows (0.96)
+        hl.exec_cmd("kitty --class dropterm -o background_opacity=1.0 tmux new-session -A -s drop") -- opaque, unlike normal windows (0.96)
         hl.dispatch(hl.dsp.workspace.toggle_special("dropterm"))
       end
       -- Hyprland 0.56 bug (KeybindManager.cpp, the release path): a plain bind also fires on the
@@ -324,7 +324,7 @@ in
       hl.bind(sup .. " + l", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
       -- Open file browser with mainMod + n.
-      hl.bind(key(mainMod, "n"), hl.dsp.exec_cmd("alacritty -e nnn"))
+      hl.bind(key(mainMod, "n"), hl.dsp.exec_cmd("kitty nnn"))
 
       ${fullscreen}
 

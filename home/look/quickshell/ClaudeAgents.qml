@@ -342,7 +342,7 @@ Singleton {
     }
 
     // Fly to the session: Herdr focuses the pane (and marks it seen), then a window with just
-    // that agent's terminal comes to the front, or opens: Alacritty running `herdr agent
+    // that agent's terminal comes to the front, or opens: kitty running `herdr agent
     // attach` (over `ssh -t` for another machine). --takeover moves it from an attach left
     // open elsewhere. Closing the window (Super+Q) only detaches: the agent keeps running.
     function fly(key) {
@@ -413,7 +413,7 @@ Singleton {
             # An attach failing within 3 s is retried (Herdr refuses one while it reads the
             # terminal); one that still fails keeps its window, with Herdr's message, until Enter.
             keep='for i in 1 2 3 4; do t=$(date +%s); "$@" && exit 0; s=$?; [ $(( $(date +%s) - t )) -ge 3 ] && break; sleep 1; done; printf "\\n[attach exited with %s; Enter closes]" "$s"; read -r _'
-            setsid -f alacritty --class herdr-attach --title "$DOCK_TITLE" -e sh -c "$keep" sh "\${cmd[@]}" \
+            setsid -f kitty --class herdr-attach --title "$DOCK_TITLE" sh -c "$keep" sh "\${cmd[@]}" \
                 >/dev/null 2>&1 </dev/null`]
     }
 }

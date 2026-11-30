@@ -51,8 +51,8 @@ BarPopup {
         } else if (i === 1) {
             close();
             // home/nixos-update.nix: pull ~/nixos and switch; the terminal shows the progress.
-            Quickshell.execDetached(["alacritty", "--class", "nixos-update", "--title", "Update system",
-                                     "-e", "nixos-update"]);
+            Quickshell.execDetached(["kitty", "--class", "nixos-update", "--title", "Update system",
+                                     "nixos-update"]);
         } else if (i === 2 || i === 3) {
             confirming = i === 2 ? "reboot" : "poweroff";
             confirmFocus = 0;

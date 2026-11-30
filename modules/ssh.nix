@@ -3,13 +3,17 @@
 # The firewall is off (base.nix), so sshd itself only lets andrew in from Tailscale
 # addresses; a connection from the LAN or the internet is refused before authentication.
 # Keys only, no root. On a fresh machine: sign Tailscale in, then `ssh nixPC` / `ssh nixAir`.
-{ ... }:
+{ pkgs, ... }:
 
 let
   # ~/.ssh/id_ed25519.pub (the same key nixvps accepts).
   andrewKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBNgSP/ZOH+K/xITHoFBxXcf2ykz60GEztt/YXsP6tH andrzej1_1@o2.pl";
 in
 {
+  # kitty's terminal type (TERM=xterm-kitty), which ncurses doesn't ship: without it tmux,
+  # vim and herdr misdraw in an ssh session opened from kitty.
+  environment.systemPackages = [ pkgs.kitty.terminfo ];
+
   services.openssh = {
     enable = true;
     openFirewall = false;
