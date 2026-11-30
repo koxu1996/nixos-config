@@ -1,0 +1,21 @@
+--- a/src/layout/supplementary/DragController.cpp
++++ b/src/layout/supplementary/DragController.cpp
+@@ -110,8 +110,17 @@
+         DRAGGINGTARGET->rememberFloatingSize((DRAGGINGTARGET->position().size() * 0.8489).clamp(MINSIZE, Vector2D{}).floor());
+ 
+         if (m_dragThresholdReached) {
+-            DRAGGINGTARGET->setPositionGlobal(CBox{g_pInputManager->getMouseCoordsInternal() - DRAGGINGTARGET->position().size() / 2.F, DRAGGINGTARGET->position().size()});
++            // Pick the window up where it is on screen, at the size it has there, instead of
++            // centring its tile on the cursor: grabbed by its title bar it would jump up by half
++            // its height, and its tile (the gaps included) would make it grow by the gaps.
++            const auto WINDOW = DRAGGINGTARGET->window();
++            CBox       box    = WINDOW ? WINDOW->geometricBox(Desktop::View::IGeometric::GEOMETRIC_GOAL) : DRAGGINGTARGET->position();
++            // Past a drag threshold the cursor has already moved away from where it grabbed.
++            if (m_beginDragSizeXY != Vector2D())
++                box.translate(g_pInputManager->getMouseCoordsInternal() - m_beginDragXY);
++            DRAGGINGTARGET->setPositionGlobal(box);
+             g_layoutManager->changeFloatingMode(DRAGGINGTARGET);
++            DRAGGINGTARGET->setPositionGlobal(box);
+             m_draggingTiled = true;
+         }
+     }

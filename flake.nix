@@ -104,6 +104,8 @@
         ./hosts/nixPC
         # Patched Hyprland (no_screen_share layers hidden from shares) + demo.
         ./hyprland-noscreenshare
+        # Patched Hyprland: a tiled window dragged by its title bar keeps the grab point.
+        ./hyprland-drag-grab
       ];
     };
 
@@ -121,6 +123,8 @@
         linux-passkey.nixosModules.default
         # Patched Hyprland (no_screen_share layers hidden from shares) + demo.
         ./hyprland-noscreenshare
+        # Patched Hyprland: a tiled window dragged by its title bar keeps the grab point.
+        ./hyprland-drag-grab
         ./hosts/nixAir
       ];
     };
