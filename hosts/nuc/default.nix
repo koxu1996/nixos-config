@@ -65,6 +65,11 @@
   zramSwap.enable = true;
   services.earlyoom.enable = true;
 
+  # Nyx fuzzing (QEMU-Nyx on stock KVM): the fuzzed guest talks to the host through
+  # the VMware I/O port, which KVM then allows from guest user space too. It exposes
+  # no more of the host: a guest's own kernel could always reach that port.
+  boot.extraModprobeConfig = "options kvm enable_vmware_backdoor=y";
+
   time.timeZone = "Europe/Warsaw";
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
