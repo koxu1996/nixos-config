@@ -68,7 +68,13 @@
   # Nyx fuzzing (QEMU-Nyx on stock KVM): the fuzzed guest talks to the host through
   # the VMware I/O port, which KVM then allows from guest user space too. It exposes
   # no more of the host: a guest's own kernel could always reach that port.
-  boot.extraModprobeConfig = "options kvm enable_vmware_backdoor=y";
+  boot.extraModprobeConfig = ''
+    options kvm enable_vmware_backdoor=y
+  '';
+
+  # ZFS's cache takes up to half the RAM by default and gives it back slowly, so builds
+  # and fuzzing VMs ran short of memory (earlyoom). 8 GiB is plenty for this box.
+  boot.kernelParams = [ "zfs.zfs_arc_max=${toString (8 * 1024 * 1024 * 1024)}" ];
 
   time.timeZone = "Europe/Warsaw";
 
