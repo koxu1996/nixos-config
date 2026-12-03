@@ -270,8 +270,9 @@ in
       -- on Dvorak). --db explicitly: Home Manager's session variables (PKEE_DB) don't reach Hyprland.
       hl.bind(key(mainMod, "p"), hl.dsp.exec_cmd("${lib.getExe config.programs.pkee.package} --db ${config.programs.pkee.database}"))
 
-      -- Drop-down terminal on ` (backtick): kitty running tmux session "drop" (so it
-      -- survives toggles), on the special workspace "dropterm". Started on first use; the
+      -- Drop-down terminal on ` (backtick): kitty running zmx session "drop" (so the shell
+      -- survives closing the window; zmx passes output through, so kitty's own scrollback works),
+      -- on the special workspace "dropterm". Started on first use; the
       -- window rule "dropterm" below puts it there and styles it.
       local function toggle_dropterm()
         for _, w in ipairs(hl.get_windows()) do
@@ -282,7 +283,7 @@ in
         end
         -- Not running yet: start it (the rule puts it on the special workspace) and show
         -- that workspace, which a new window landing there doesn't do by itself.
-        hl.exec_cmd("kitty --class dropterm -o background_opacity=1.0 tmux new-session -A -s drop") -- opaque, unlike normal windows (0.96)
+        hl.exec_cmd("kitty --class dropterm -o background_opacity=1.0 zmx attach drop") -- opaque, unlike normal windows (0.96)
         hl.dispatch(hl.dsp.workspace.toggle_special("dropterm"))
       end
       -- Hyprland 0.56 bug (KeybindManager.cpp, the release path): a plain bind also fires on the
