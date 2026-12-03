@@ -16,6 +16,7 @@
     ./hardware-configuration.nix
     # Aztec prover stack removed for good (owner, 2026-11-27); aztec-prover.nix kept for history.
     ./silk-onion.nix # silkmoney.net onion service (silk-eigen-v3 RFC 0012); key in /var/lib/silk-secrets/onion.
+    ./egress-guard.nix # never connect out to Monero/P2Pool (netcup, 2026-12)
   ];
 
   boot.loader.systemd-boot.enable = true;
