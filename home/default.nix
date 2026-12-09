@@ -67,6 +67,9 @@ in
     zed-editor
     parallel
     claude-code
+    # Claude Desktop (Linux beta: Chat, Claude Code; Cowork needs KVM): Anthropic's .deb
+    # repackaged (pkgs/claude-desktop; bump with its update.sh).
+    (callPackage ../pkgs/claude-desktop { })
     imagemagick
     opencode
     (callPackage ./gitkay/package.nix { }) # gitk, but okay: native Wayland history viewer (home/gitkay).
