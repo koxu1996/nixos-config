@@ -34,6 +34,11 @@
     # its repository there. No nixpkgs.follows: its provers and patches are pinned to its
     # own nixpkgs, and following this one would rebuild them.
     aztec-nahui.url = "git+ssh://andrew@nixvps/home/andrew/git/aztec-nahui.git";
+    # mammon (private): read-only BTC/XMR market observer on nixvps (hosts/nixvps/mammon.nix),
+    # from its repository there, like aztec-nahui. No nixpkgs.follows: its Rust build is pinned
+    # to its own nixpkgs, and following this one would recompile it on nixvps after every
+    # nightly nixpkgs bump.
+    mammon.url = "git+ssh://andrew@nixvps/home/andrew/git/mammon.git";
     # Apple Silicon (Asahi) kernel, firmware and boot support for nixAir.
     # silk (private): Silk's NixOS modules (silk-router, silk-monerod-front) for floki. git+ssh like
     # clutch; never in an auto-update input list (hosts without the key would fail to fetch it).
@@ -158,7 +163,7 @@
     # nixvps: VPS with the RKE2 cluster and cocoon. Deployed remotely
     # (hosts/nixvps/default.nix).
     nixosConfigurations.nixvps = nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit (inputs) aztec-nahui; };
+      specialArgs = { inherit (inputs) aztec-nahui mammon; };
       modules = [ ./modules/hardening.nix ./modules/auto-update.nix ./hosts/nixvps ];
     };
 

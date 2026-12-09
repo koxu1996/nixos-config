@@ -156,7 +156,7 @@
           "crate2nix"
         ],
         "git-hooks": "git-hooks",
-        "nixpkgs": "nixpkgs_4"
+        "nixpkgs": "nixpkgs_5"
       },
       "locked": {
         "lastModified": 1767714506,
@@ -471,6 +471,24 @@
         "type": "github"
       }
     },
+    "mammon": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1796859566,
+        "narHash": "sha256-W1de6AnK23Io5wnh1osADrWFu7JV0HQXZaEa6T1x6nc=",
+        "ref": "refs/heads/main",
+        "rev": "974ae49e363174cdd88cc332975afa1d83e32559",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://andrew@nixvps/home/andrew/git/mammon.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://andrew@nixvps/home/andrew/git/mammon.git"
+      }
+    },
     "microvm": {
       "inputs": {
         "nixpkgs": [
@@ -596,6 +614,22 @@
     },
     "nixpkgs_3": {
       "locked": {
+        "lastModified": 1794192123,
+        "narHash": "sha256-SvB8u5qaJAOwZZyZciqTVOg/rBoUs2w0sFTU6ED51AQ=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "177d0540942fb205af6993b1d5fa0b57799e09f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_4": {
+      "locked": {
         "lastModified": 1792773339,
         "narHash": "sha256-rZLrzrC6i+jnTAlvPZHogKDulY7WWDEv9hJeHieO7Zw=",
         "owner": "NixOS",
@@ -610,7 +644,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_4": {
+    "nixpkgs_5": {
       "locked": {
         "lastModified": 1765186076,
         "narHash": "sha256-hM20uyap1a0M9d344I692r+ik4gTMyj60cQWO+hAYP8=",
@@ -716,8 +750,9 @@
         "home-manager": "home-manager",
         "impermanence": "impermanence",
         "linux-passkey": "linux-passkey",
+        "mammon": "mammon",
         "nixos-apple-silicon": "nixos-apple-silicon",
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_4",
         "pkee": "pkee",
         "silk": "silk",
         "sops-nix": "sops-nix",
