@@ -50,6 +50,23 @@
 
   services.tailscale.enable = true;
 
+  # IPv6 router advertisements go to the kernel here, not to dhcpcd (which keeps IPv4).
+  # The router announces MTU 1280, while the line carries 1492 (PPPoE; measured from this
+  # box, 2026-12-10). dhcpcd puts the announced MTU on its IPv6 routes and has no option
+  # to ignore it; the kernel has one (accept_ra_mtu). At 1280, Tailscale's packets over
+  # IPv6 (1360 bytes) don't fit: about one in five TCP segments this box sent through
+  # Tailscale was dropped, which held node.silkmoney.net to 24 kB/s per connection
+  # (2026-12-09). Not needed any more once the router announces the real MTU.
+  # accept_ra and autoconf are the kernel's defaults; they are set because dhcpcd
+  # switches them off while it handles the advertisements, so a `switch` without a
+  # reboot also works (IPv6 then comes back with the router's next advertisement).
+  networking.dhcpcd.IPv6rs = false;
+  boot.kernel.sysctl = {
+    "net.ipv6.conf.enp86s0.accept_ra" = 1;
+    "net.ipv6.conf.enp86s0.autoconf" = 1;
+    "net.ipv6.conf.enp86s0.accept_ra_mtu" = 0;
+  };
+
   # No passwords at all: root is locked, andrew logs in with the SSH key only and
   # sudo doesn't ask (as on nixvps). The console offers no login.
   users.mutableUsers = false;
