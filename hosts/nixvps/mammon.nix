@@ -51,6 +51,9 @@ in
       endpoint = "http://127.0.0.1:9998";
       password_file = "/run/credentials/mammon.service/haveno-api-password";
     };
+    # BasicSwap's public order book, read-only: one HTTPS GET a minute. Nothing
+    # there can be taken from here; that would need its client and wallets.
+    settings.venues.basicswap.enabled = true;
     # What the funnel pretends to hold while no wallet is attached.
     settings.observe.assumed_inventory = [
       { venue = "eigenwallet"; btc = "0.01"; }
