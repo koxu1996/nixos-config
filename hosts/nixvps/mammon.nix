@@ -54,6 +54,11 @@ in
     # BasicSwap's public order book, read-only: one HTTPS GET a minute. Nothing
     # there can be taken from here; that would need its client and wallets.
     settings.venues.basicswap.enabled = true;
+    # Poloniex's and Kraken's public XMR/BTC order books, read-only, to measure
+    # what an account there would be worth. There is no account, and Kraken's
+    # XMR markets are closed to EEA clients: pairs with these are hypothetical.
+    settings.venues.poloniex.enabled = true;
+    settings.venues.kraken.enabled = true;
     # What the funnel pretends to hold while no wallet is attached.
     settings.observe.assumed_inventory = [
       { venue = "eigenwallet"; btc = "0.01"; }
