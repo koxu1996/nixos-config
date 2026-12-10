@@ -80,6 +80,11 @@ in
     # XMR markets are closed to EEA clients: pairs with these are hypothetical.
     settings.venues.poloniex.enabled = true;
     settings.venues.kraken.enabled = true;
+    # Reference prices every 5 s instead of 30, so the live page moves with the market. Each
+    # source is one small public request; CoinGecko alone is asked once a minute, by the bot's
+    # own rule for it. A source that hangs is given up on after 4 s.
+    settings.reference.poll_interval_secs = 5;
+    settings.reference.timeout_secs = 4;
     # Hyperliquid's XMR and BTC perpetuals, read-only: prices, funding and how
     # much of the XMR book stands near the mid, so that the report can price a
     # hedge that is never placed. Two public POSTs a minute; no account, no
