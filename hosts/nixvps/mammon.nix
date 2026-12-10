@@ -21,6 +21,17 @@
 # /etc/mammon-secrets/haveno-api-password is the password of the daemon's loopback API,
 # generated on the host, readable by root only.
 #
+# Bisq: Bisq 1's XMR offer book is likewise only readable through a node of its network
+# (bisq-daemon, built from source by the mammon flake, API on 127.0.0.1:9988, state in
+# /var/lib/bisq). It joins the network over its bundled Tor, keeps an empty Bitcoin wallet in
+# sync through Bitcoin nodes over Tor, and holds a copy of the Bisq DAO's state; it posts no
+# offer and takes none. It makes no Monero connection at all: Bisq runs neither a Monero
+# wallet nor a node, and its source names no Monero port (read at v1.10.13). Its Tor is kept
+# off the guarded ports like the others. The daemon starts only with Bisq's User Agreement
+# accepted; the owner read it and accepted it on 2026-12-10. Limited to two cores.
+# /etc/mammon-secrets/bisq-api-password is the password of its loopback API, generated on the
+# host, readable by root only.
+#
 # Dashboard: loopback only. `ssh -L 8787:127.0.0.1:8787 nixvps`, then http://127.0.0.1:8787.
 # The sign-in token is /var/lib/mammon/dashboard.token (written on first start, mode 0600).
 #
@@ -38,6 +49,7 @@ in
   imports = [
     mammon.nixosModules.mammon
     mammon.nixosModules.haveno-daemon
+    mammon.nixosModules.bisq-daemon
   ];
 
   services.mammon = {
@@ -50,6 +62,13 @@ in
       enabled = true;
       endpoint = "http://127.0.0.1:9998";
       password_file = "/run/credentials/mammon.service/haveno-api-password";
+    };
+    # Bisq's XMR offers, read-only through the daemon below. Its API is on 9988 because the
+    # Haveno daemon has 9998.
+    settings.venues.bisq = {
+      enabled = true;
+      endpoint = "http://127.0.0.1:9988";
+      password_file = "/run/credentials/mammon.service/bisq-api-password";
     };
     # BasicSwap's public order book, read-only: one HTTPS GET a minute. Nothing
     # there can be taken from here; that would need its client and wallets.
@@ -70,6 +89,7 @@ in
       { venue = "haveno"; btc = "0.005"; xmr = "2"; }
     ];
     credentials.haveno-api-password = "/etc/mammon-secrets/haveno-api-password";
+    credentials.bisq-api-password = "/etc/mammon-secrets/bisq-api-password";
   };
 
   services.haveno-daemon = {
@@ -84,6 +104,28 @@ in
   };
   # A JVM, a wallet process and a Tor client: never in the way of what else the host runs.
   systemd.services.haveno-daemon.serviceConfig = {
+    CPUQuota = "200%";
+    CPUWeight = 20;
+    Nice = 10;
+    MemoryMax = "6G";
+  };
+
+  services.bisq-daemon = {
+    enable = true;
+    # The owner read Bisq's User Agreement and accepted it (2026-12-10).
+    acceptTerms = true;
+    apiPasswordFile = "/etc/mammon-secrets/bisq-api-password";
+    apiPort = 9988;
+    nodePort = 9989;
+    extraArgs = [
+      # Bitcoin peers through Tor only, whatever the daemon would otherwise choose.
+      "--useTorForBtc=true"
+      "--torrcFile=${pkgs.writeText "bisq-torrc" "${reachable}\n"}"
+      "--torrcOptions=NumCPUs 1"
+    ];
+  };
+  # A JVM and a Tor client, under the same limits as the Haveno daemon.
+  systemd.services.bisq-daemon.serviceConfig = {
     CPUQuota = "200%";
     CPUWeight = 20;
     Nice = 10;
