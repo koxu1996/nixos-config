@@ -28,7 +28,9 @@
 # offer and takes none. It makes no Monero connection at all: Bisq runs neither a Monero
 # wallet nor a node, and its source names no Monero port (read at v1.10.13). Its Tor is kept
 # off the guarded ports like the others. The daemon starts only with Bisq's User Agreement
-# accepted; the owner read it and accepted it on 2026-12-10. Limited to two cores.
+# accepted; the owner read it and accepted it on 2026-12-10. Limited to two cores. Bisq's own
+# sandbox for its Tor cannot work on NixOS (the bundled Tor needs nix-ld, which fails inside
+# it), so the module starts the daemon with that sandbox off and the unit confines Tor.
 # /etc/mammon-secrets/bisq-api-password is the password of its loopback API, generated on the
 # host, readable by root only.
 #
@@ -124,12 +126,14 @@ in
       "--torrcOptions=NumCPUs 1"
     ];
   };
-  # A JVM and a Tor client, under the same limits as the Haveno daemon.
+  # A JVM and a Tor client, held back like the Haveno daemon. More memory than that one: Bisq
+  # keeps the DAO's whole state in a 4 GB heap (the module's default; with 2 GB its first
+  # start here ran out).
   systemd.services.bisq-daemon.serviceConfig = {
     CPUQuota = "200%";
     CPUWeight = 20;
     Nice = 10;
-    MemoryMax = "6G";
+    MemoryMax = "8G";
   };
 
   system.extraDependencies = [ mammon.outPath ];
