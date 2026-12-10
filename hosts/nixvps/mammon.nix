@@ -1,44 +1,80 @@
-# mammon in observe mode (its Phase 0): reads BTC/XMR quotes from eigenwallet makers, compares
-# them with exchange reference prices and logs everything to /var/lib/mammon. It sends no
-# transaction, holds no keys and takes no deposits; this build refuses every mode other than
-# observe. Source and docs: the mammon repository (docs/OPERATING.md).
+# mammon in observe mode (its Phase 0): reads BTC/XMR quotes from eigenwallet makers and from
+# the RetoSwap (Haveno) offer book, compares them with exchange reference prices and logs
+# everything to /var/lib/mammon. It sends no transaction, holds no funds and takes no
+# deposits; this build refuses every mode other than observe. Source and docs: the mammon
+# repository (docs/OPERATING.md).
 #
 # Network: every maker connection goes through the bot's own Tor client (mammon-tor, SOCKS on
 # 127.0.0.1:9060, separate from the onion service's tor, limited to one core); reference
-# prices come over HTTPS. Nothing here talks to a Monero node. Tor relays listen on any port,
-# though, and one guard relay in the consensus of 2026-12-09 used a port egress-guard.nix
-# drops, so the client is told never to use those ports: the guard's counters then only move
-# for real Monero traffic. Keep the list equal to monero_ports there.
+# prices come over HTTPS. Tor relays listen on any port, and one guard relay in the consensus
+# of 2026-12-09 used a port egress-guard.nix drops, so the Tor clients here are told never to
+# use those ports: the guard's counters then only move for real Monero traffic. Keep
+# guardedPorts equal to monero_ports there.
+#
+# Haveno: RetoSwap's offer book is only readable through that network's own daemon
+# (haveno-daemon, API on 127.0.0.1:9998, state in /var/lib/haveno). It joins the network over
+# its bundled Tor and keeps a Monero wallet in sync, which stays empty: it posts no offer and
+# takes none. The wallet talks to one Monero node only, node.silkmoney.net over HTTPS, the
+# route this host may use; the headless daemon never moves to other nodes by itself (read in
+# its source, v1.14.0). The node has to be fast: at 24 kB/s per connection (2026-12-09, before
+# the nuc's MTU fix) the wallet never finished its first sync. Limited to two cores.
+# /etc/mammon-secrets/haveno-api-password is the password of the daemon's loopback API,
+# generated on the host, readable by root only.
 #
 # Dashboard: loopback only. `ssh -L 8787:127.0.0.1:8787 nixvps`, then http://127.0.0.1:8787.
 # The sign-in token is /var/lib/mammon/dashboard.token (written on first start, mode 0600).
 #
-# Haveno (RetoSwap), the second venue, is off. Its daemon keeps a Monero wallet in sync and
-# needs a fast node; node.silkmoney.net is the only route this host may use, and on 2026-12-09
-# it delivered 24 kB/s per connection, too slow for that wallet. Once it is fast: import
-# mammon.nixosModules.haveno-daemon, enable services.haveno-daemon with
-# xmrNode = "https://node.silkmoney.net" and useTorForXmr = "off", and set
-# services.mammon.settings.venues.haveno (nix/example.nix in the mammon repository).
-#
 # Updating: docs/OPERATING.md there, "Deploying on a NixOS host". nixvps cannot fetch the
 # mammon input from itself; extraDependencies keeps the pinned source in the system closure,
 # so the nightly update finds it in the store.
-{ mammon, ... }:
+{ mammon, lib, pkgs, ... }:
+let
+  guardedPorts = [ 3333 18080 18081 18083 18089 37888 37889 ];
+  reachable = "ReachableAddresses "
+    + lib.concatMapStringsSep ", " (port: "reject *:${toString port}") guardedPorts
+    + ", accept *:*";
+in
 {
-  imports = [ mammon.nixosModules.mammon ];
+  imports = [
+    mammon.nixosModules.mammon
+    mammon.nixosModules.haveno-daemon
+  ];
 
   services.mammon = {
     enable = true;
     mode = "observe";
     dashboardBind = "127.0.0.1:8787";
     tor.enable = true;
-    tor.extraConfig = ''
-      ReachableAddresses reject *:3333, reject *:18080, reject *:18081, reject *:18083, reject *:18089, reject *:37888, reject *:37889, accept *:*
-    '';
+    tor.extraConfig = reachable;
+    settings.venues.haveno = {
+      enabled = true;
+      endpoint = "http://127.0.0.1:9998";
+      password_file = "/run/credentials/mammon.service/haveno-api-password";
+    };
     # What the funnel pretends to hold while no wallet is attached.
     settings.observe.assumed_inventory = [
       { venue = "eigenwallet"; btc = "0.01"; }
+      { venue = "haveno"; btc = "0.005"; xmr = "2"; }
     ];
+    credentials.haveno-api-password = "/etc/mammon-secrets/haveno-api-password";
+  };
+
+  services.haveno-daemon = {
+    enable = true;
+    apiPasswordFile = "/etc/mammon-secrets/haveno-api-password";
+    xmrNode = "https://node.silkmoney.net";
+    useTorForXmr = "off";
+    extraArgs = [
+      "--torrcFile=${pkgs.writeText "haveno-torrc" "${reachable}\n"}"
+      "--torrcOptions=NumCPUs 1"
+    ];
+  };
+  # A JVM, a wallet process and a Tor client: never in the way of what else the host runs.
+  systemd.services.haveno-daemon.serviceConfig = {
+    CPUQuota = "200%";
+    CPUWeight = 20;
+    Nice = 10;
+    MemoryMax = "6G";
   };
 
   system.extraDependencies = [ mammon.outPath ];
