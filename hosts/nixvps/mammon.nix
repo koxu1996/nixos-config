@@ -59,6 +59,11 @@ in
     # XMR markets are closed to EEA clients: pairs with these are hypothetical.
     settings.venues.poloniex.enabled = true;
     settings.venues.kraken.enabled = true;
+    # Hyperliquid's XMR and BTC perpetuals, read-only: prices, funding and how
+    # much of the XMR book stands near the mid, so that the report can price a
+    # hedge that is never placed. Two public POSTs a minute; no account, no
+    # key, no order.
+    settings.hyperliquid.enabled = true;
     # What the funnel pretends to hold while no wallet is attached.
     settings.observe.assumed_inventory = [
       { venue = "eigenwallet"; btc = "0.01"; }
