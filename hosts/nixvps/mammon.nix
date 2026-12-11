@@ -58,6 +58,9 @@ in
     enable = true;
     mode = "observe";
     dashboardBind = "127.0.0.1:8787";
+    # Sign in once a month: the panel is reached only through an SSH tunnel, and sessions
+    # are kept across restarts (dashboard.sessions beside the token).
+    settings.dashboard.session_hours = 720;
     tor.enable = true;
     tor.extraConfig = reachable;
     settings.venues.haveno = {
