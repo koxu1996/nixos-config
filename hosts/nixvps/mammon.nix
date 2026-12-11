@@ -61,6 +61,11 @@ in
     # Sign in once a month: the panel is reached only through an SSH tunnel, and sessions
     # are kept across restarts (dashboard.sessions beside the token).
     settings.dashboard.session_hours = 720;
+    # Hand trades from the command line (owner's decision, 2026-12-11: real-money trades,
+    # supervised, at most $150 a trade): `mammonctl haveno-sell --xmr ... --live`, each
+    # with a typed confirmation. The cap is about $150 at that day's price.
+    settings.hand_trades.enabled = true;
+    settings.caps.max_trade_btc = "0.00320000";
     tor.enable = true;
     tor.extraConfig = reachable;
     settings.venues.haveno = {
