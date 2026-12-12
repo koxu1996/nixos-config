@@ -56,8 +56,13 @@ in
 
   services.mammon = {
     enable = true;
-    # Paper: decisions are filled on paper (table paper_fills); nothing is sent.
-    mode = "paper";
+    # Live (owner's decision, 2026-12-11: supervised real-money trades, at most $150 each):
+    # the engine's decisions are carried out with real coins, each after the owner's
+    # approval on the dashboard. Until the owner runs `mammonctl live-confirm` for this
+    # config, the service runs on paper instead.
+    mode = "live";
+    settings.live.enabled = true;
+    settings.live.approve_each = true;
     dashboardBind = "127.0.0.1:8787";
     # Sign in once a month: the panel is reached only through an SSH tunnel, and sessions
     # are kept across restarts (dashboard.sessions beside the token).
