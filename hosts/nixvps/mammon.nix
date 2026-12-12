@@ -56,7 +56,8 @@ in
 
   services.mammon = {
     enable = true;
-    mode = "observe";
+    # Paper: decisions are filled on paper (table paper_fills); nothing is sent.
+    mode = "paper";
     dashboardBind = "127.0.0.1:8787";
     # Sign in once a month: the panel is reached only through an SSH tunnel, and sessions
     # are kept across restarts (dashboard.sessions beside the token).
@@ -99,9 +100,12 @@ in
     # key, no order.
     settings.hyperliquid.enabled = true;
     # What the funnel pretends to hold while no wallet is attached.
+    # The working capital as of 2026-12-12: the hot BTC wallet (the RetoSwap sale's
+    # proceeds), which pays atomic-swap buys, and the XMR in the Haveno daemon's wallet.
+    # Paper mode starts from these at every start.
     settings.observe.assumed_inventory = [
-      { venue = "eigenwallet"; btc = "0.01"; }
-      { venue = "haveno"; btc = "0.005"; xmr = "2"; }
+      { venue = "eigenwallet"; btc = "0.00317182"; }
+      { venue = "haveno"; xmr = "0.11626642"; }
     ];
     credentials.haveno-api-password = "/etc/mammon-secrets/haveno-api-password";
     credentials.bisq-api-password = "/etc/mammon-secrets/bisq-api-password";
