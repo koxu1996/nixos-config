@@ -111,7 +111,9 @@ in
     # Paper mode starts from these at every start.
     settings.observe.assumed_inventory = [
       { venue = "eigenwallet"; btc = "0.00317182"; }
-      { venue = "haveno"; xmr = "0.41126642"; }
+      # The hot wallet's BTC also pays RetoSwap buys: counted at both venues;
+      # the executor runs one trade at a time and checks the wallet itself.
+      { venue = "haveno"; btc = "0.00317182"; xmr = "0.41126642"; }
     ];
     credentials.haveno-api-password = "/etc/mammon-secrets/haveno-api-password";
     credentials.bisq-api-password = "/etc/mammon-secrets/bisq-api-password";
