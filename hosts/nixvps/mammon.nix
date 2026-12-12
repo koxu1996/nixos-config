@@ -101,11 +101,12 @@ in
     settings.hyperliquid.enabled = true;
     # What the funnel pretends to hold while no wallet is attached.
     # The working capital as of 2026-12-12: the hot BTC wallet (the RetoSwap sale's
-    # proceeds), which pays atomic-swap buys, and the XMR in the Haveno daemon's wallet.
+    # proceeds), which pays atomic-swap buys, and the XMR for RetoSwap: 0.11626642 in the
+    # Haveno daemon's wallet plus the owner's 0.295 to be sent there for live trading.
     # Paper mode starts from these at every start.
     settings.observe.assumed_inventory = [
       { venue = "eigenwallet"; btc = "0.00317182"; }
-      { venue = "haveno"; xmr = "0.11626642"; }
+      { venue = "haveno"; xmr = "0.41126642"; }
     ];
     credentials.haveno-api-password = "/etc/mammon-secrets/haveno-api-password";
     credentials.bisq-api-password = "/etc/mammon-secrets/bisq-api-password";
