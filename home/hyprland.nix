@@ -294,16 +294,52 @@ in
       -- survives closing the window; zmx passes output through, so kitty's own scrollback works),
       -- on the special workspace "dropterm". Started on first use; the
       -- window rule "dropterm" below puts it there and styles it.
+      -- Whether the drop-down should be on screen: only ` (and the eviction below) change it.
+      -- Hyprland brings a special workspace back whenever its window gets focus again, e.g. when
+      -- a bar popup that held the keyboard closes and focus returns to "the last window", the
+      -- hidden drop-down (on an empty workspace there is no other window to hand it to). The
+      -- workspace.special_active hook below hides it again whenever it shows up unwanted.
+      local dropterm_wanted = false
       local function toggle_dropterm()
         for _, w in ipairs(hl.get_windows()) do
           if w.class == "dropterm" then
+            -- Moved off its special workspace (mainMod + SHIFT + digit while it had focus): the
+            -- toggle would only flip an empty special workspace and it would stay put. Put it
+            -- back, hidden; the next press shows it again.
+            local ws = w.workspace
+            if not (ws and ws.name == "special:dropterm") then
+              dropterm_wanted = false
+              hl.dispatch(hl.dsp.window.move({ workspace = "special:dropterm", follow = false, window = w }))
+              return
+            end
+            local special = hl.get_active_special_workspace()
+            local hiding = special and special.name == "special:dropterm"
+            dropterm_wanted = not hiding
             hl.dispatch(hl.dsp.workspace.toggle_special("dropterm"))
+            -- Hiding leaves the drop-down the focused window. Anything that later hands focus
+            -- back to "the last window" (a bar popup closing, which held the keyboard) would
+            -- focus it and bring its workspace back. Focus the regular workspace's most recent
+            -- window instead, or the empty workspace itself.
+            if hiding then
+              local regular = w.monitor and w.monitor.active_workspace or hl.get_active_workspace()
+              if regular then
+                local best
+                for _, o in ipairs(hl.get_windows()) do
+                  if o.workspace and o.workspace.id == regular.id and o.mapped
+                      and (not best or o.focus_history_id < best.focus_history_id) then
+                    best = o
+                  end
+                end
+                hl.dispatch(best and hl.dsp.focus({ window = best }) or hl.dsp.focus({ workspace = regular.id }))
+              end
+            end
             return
           end
         end
         -- Not running yet: start it (the rule puts it on the special workspace) and show
         -- that workspace, which a new window landing there doesn't do by itself.
         hl.exec_cmd("kitty --class dropterm -o background_opacity=1.0 zmx attach drop") -- opaque, unlike normal windows (0.96)
+        dropterm_wanted = true
         hl.dispatch(hl.dsp.workspace.toggle_special("dropterm"))
       end
       -- Hyprland 0.56 bug (KeybindManager.cpp, the release path): a plain bind also fires on the
@@ -341,10 +377,17 @@ in
         local regular = w.monitor and w.monitor.active_workspace or hl.get_active_workspace()
         if not regular then return end
         hl.dispatch(hl.dsp.window.move({ workspace = regular.id, follow = false, window = w }))
+        dropterm_wanted = false
         hl.dispatch(hl.dsp.workspace.toggle_special("dropterm"))
         hl.dispatch(hl.dsp.focus({ window = w }))
       end
       hl.on("window.open", evict_from_dropterm)
+      hl.on("workspace.special_active", function()
+        local special = hl.get_active_special_workspace()
+        if special and special.name == "special:dropterm" and not dropterm_wanted then
+          hl.dispatch(hl.dsp.workspace.toggle_special("dropterm"))
+        end
+      end)
 
       -- Lock screen on sup + l, by key name (the letter l on Dvorak), not keycode: code:46
       -- is QWERTY's L, which types n here. One instance only.
