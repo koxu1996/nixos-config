@@ -1,0 +1,105 @@
+From: nixos (rebased from AsahiLinux/linux fairydust 5229592c114e + 1aef7d5e371f)
+Subject: [PATCH] arm64: dts: apple: t8112-j413: DP alt mode on the second USB-C port
+
+fairydust's dp-altmode dts hacks for J413 (MacBook Air M2), rebased onto
+aurora-silicon/linux feat/sep: DCPEXT, its DART and mailbox, SIO and DP audio
+enabled; DCPEXT driven through atcphy1 and its display crossbar. Without the
+USB4 nodes the original carries alongside.
+---
+diff --git a/arch/arm64/boot/dts/apple/t8112-j413.dts b/arch/arm64/boot/dts/apple/t8112-j413.dts
+index 7af6df0..c5c52e4 100644
+--- a/arch/arm64/boot/dts/apple/t8112-j413.dts
++++ b/arch/arm64/boot/dts/apple/t8112-j413.dts
+@@ -9,6 +9,8 @@
+ 
+ /dts-v1/;
+ 
++#define ENABLE_DCPEXT_TYPEC
++
+ #include "t8112.dtsi"
+ #include "t8112-jxxx.dtsi"
+ #include <dt-bindings/leds/common.h>
+diff --git a/arch/arm64/boot/dts/apple/t8112-jxxx.dtsi b/arch/arm64/boot/dts/apple/t8112-jxxx.dtsi
+index fb957f7..6c8e2a5 100644
+--- a/arch/arm64/boot/dts/apple/t8112-jxxx.dtsi
++++ b/arch/arm64/boot/dts/apple/t8112-jxxx.dtsi
+@@ -18,6 +18,7 @@ aliases {
+ 		disp0_piodma = &disp0_piodma;
+ 		serial0 = &serial0;
+ 		serial2 = &serial2;
++		sio = &sio;
+ 	};
+ 
+ 	chosen {
+@@ -96,6 +97,11 @@ typec1: connector {
+ 			power-role = "dual";
+ 			data-role = "dual";
+ 
++#ifdef ENABLE_DCPEXT_TYPEC
++			/* hacks */
++			displayport = <&dcpext>;
++#endif
++
+ 			ports {
+ 				#address-cells = <1>;
+ 				#size-cells = <0>;
+@@ -221,3 +227,59 @@ &nco_clkref {
+ #include "hwmon-common.dtsi"
+ 
+ #include "spi1-nvram.dtsi"
++
++#ifdef ENABLE_DCPEXT_TYPEC
++/*
++ * DisplayPort alt mode on the second USB-C port (atcphy1), from AsahiLinux/linux "fairydust"
++ * (5229592c114e "arm64: dts: apple: t8112: Add dp-altmode dts hacks" and 1aef7d5e371f), without
++ * its USB4 nodes.
++ */
++/ {
++	aliases {
++		dcpext = &dcpext;
++	};
++};
++
++&display {
++	/* #iommu-cells is 1 here (fairydust's newer DART binding has 5). */
++	iommus = <&disp0_dart 0>, <&dispext0_dart 0>;
++};
++
++&dispext0_dart {
++	status = "okay";
++};
++
++&dcpext_dart {
++	status = "okay";
++};
++
++&dcpext_mbox {
++	status = "okay";
++};
++
++&dcpext {
++	status = "okay";
++	apple,connector-type = "DP";
++
++	/* hacks */
++	apple,dptx-phy = <1>;
++	phys = <&atcphy1 PHY_TYPE_DP>;
++	phy-names = "dp-phy";
++	mux-controls = <&atcphy1_xbar 0>;
++	mux-control-names = "dp-xbar";
++	mux-index = <2>;
++};
++
++/* remove once m1n1 enables sio nodes after setup */
++&sio {
++	status = "okay";
++};
++
++&dpaudio1 {
++	status = "okay";
++};
++
++&ps_atc1_common {
++	apple,always-on; /* Needs to stay on for DP-alt suspend/resume */
++};
++#endif

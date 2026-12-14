@@ -9,6 +9,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./touchid.nix
+    ./dp-altmode.nix # external displays over USB-C (experimental, one port)
   ];
 
   # Touch ID through the Secure Enclave (see HANDOVER-touchid.md). The read-only
