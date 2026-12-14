@@ -1,11 +1,55 @@
 # Terminal setup in the bar's palette (palette.nix): kitty (with its splits and tabs instead
 # of tmux) and the zsh prompt.
 # The drop-down terminal (class "dropterm") is in home/hyprland.nix.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   p = import ./palette.nix;
+
+  # kitty's shortcuts, each with a group and a line for the cheat sheet (Alt+/, the bar's
+  # Shortcuts.qml): one list feeds both kitty.conf and ~/.config/shortcuts/kitty.json, so the
+  # sheet can't drift from what's bound. Pane traversal is h/t/s (Programmer Dvorak's
+  # right-hand home row) and the arrows; `show` is the key as written on the sheet.
+  kittyBinds = [
+    { keys = [ "ctrl+a>a" "ctrl+a>ctrl+s" ]; action = "send_key ctrl+a"; group = "Prefix"; show = "Ctrl+A a"; text = "Send a plain Ctrl+A"; }
+
+    # Side by side (tmux -h) / one above the other (-v), in the current pane's directory.
+    { keys = [ "ctrl+a>v" "ctrl+a>1" "ctrl+a>%" ]; action = "launch --location=vsplit --cwd=current"; group = "Splits"; show = "Ctrl+A v"; text = "Split side by side (also 1, %)"; }
+    { keys = [ "ctrl+a>b" "ctrl+a>_" "ctrl+a>\"" ]; action = "launch --location=hsplit --cwd=current"; group = "Splits"; show = "Ctrl+A b"; text = "Split one above the other (also _, \")"; }
+    { keys = [ "ctrl+a>h" "ctrl+a>left" ]; action = "neighboring_window left"; group = "Splits"; show = "Ctrl+A h / ←"; text = "Focus the split on the left"; }
+    { keys = [ "ctrl+a>t" "ctrl+a>down" ]; action = "neighboring_window bottom"; group = "Splits"; show = "Ctrl+A t / ↓"; text = "Focus the split below"; }
+    { keys = [ "ctrl+a>up" ]; action = "neighboring_window top"; group = "Splits"; show = "Ctrl+A ↑"; text = "Focus the split above"; }
+    { keys = [ "ctrl+a>s" "ctrl+a>right" ]; action = "neighboring_window right"; group = "Splits"; show = "Ctrl+A s / →"; text = "Focus the split on the right"; }
+    { keys = [ "ctrl+a>o" ]; action = "next_window"; group = "Splits"; show = "Ctrl+A o"; text = "Next split"; }
+    { keys = [ "ctrl+a>m" ]; action = "goto_layout fat"; group = "Splits"; show = "Ctrl+A m"; text = "Main layout (60 % on top)"; }
+    { keys = [ "ctrl+a>z" ]; action = "toggle_layout stack"; group = "Splits"; show = "Ctrl+A z"; text = "Zoom the split (toggle)"; }
+    { keys = [ "ctrl+a>x" ]; action = "close_window"; group = "Splits"; show = "Ctrl+A x"; text = "Close the split"; }
+    { keys = [ "ctrl+a>d" ]; action = "detach_window new-tab"; group = "Splits"; show = "Ctrl+A d"; text = "Move the split to a new tab"; }
+
+    # Tabs (tmux windows): c in this directory, j in ~, J asks for a name.
+    { keys = [ "ctrl+a>c" ]; action = "new_tab_with_cwd"; group = "Tabs"; show = "Ctrl+A c"; text = "New tab here"; }
+    { keys = [ "ctrl+a>j" ]; action = "new_tab"; group = "Tabs"; show = "Ctrl+A j"; text = "New tab in ~"; }
+    { keys = [ "ctrl+a>shift+j" ]; action = "combine : new_tab : set_tab_title"; group = "Tabs"; show = "Ctrl+A J"; text = "New tab, ask for a name"; }
+    { keys = [ "ctrl+a>," ]; action = "set_tab_title"; group = "Tabs"; show = "Ctrl+A ,"; text = "Rename the tab"; }
+    { keys = [ "ctrl+a>n" ]; action = "next_tab"; group = "Tabs"; show = "Ctrl+A n"; text = "Next tab"; }
+    { keys = [ "ctrl+a>p" ]; action = "previous_tab"; group = "Tabs"; show = "Ctrl+A p"; text = "Previous tab"; }
+    { keys = [ "ctrl+a>l" ]; action = "goto_tab -1"; group = "Tabs"; show = "Ctrl+A l"; text = "Last used tab"; }
+    { keys = [ "ctrl+a>&" ]; action = "close_tab"; group = "Tabs"; show = "Ctrl+A &"; text = "Close the tab"; }
+  ] ++ map (n: {
+    keys = [ "ctrl+a>${toString n}" ]; action = "goto_tab ${toString n}";
+    group = "Tabs"; show = "Ctrl+A 2…9"; text = "Go to tab 2…9";
+  }) (lib.range 2 9) ++ [
+    # Copy mode: the scrollback in the pager (less: / searches, v opens $EDITOR there).
+    { keys = [ "ctrl+a>[" ]; action = "show_scrollback"; group = "Other"; show = "Ctrl+A ["; text = "Scrollback in the pager (copy mode)"; }
+    { keys = [ "ctrl+a>r" ]; action = "load_config_file"; group = "Other"; show = "Ctrl+A r"; text = "Reload the kitty config"; }
+  ];
 in
 {
+  # The cheat sheet's kitty section (duplicates, like "Go to tab 2…9", collapse there).
+  xdg.configFile."shortcuts/kitty.json".text = builtins.toJSON {
+    title = "kitty";
+    entries = map (b: { inherit (b) group text; keys = b.show; }) kittyBinds;
+  };
+
   # Session persistence without tmux's screen: `zmx attach <name>` starts or reattaches a
   # shell that survives closing its window (Ctrl+\ detaches). It passes the output through,
   # so kitty's own scrollback (pixel scrolling) still works. The drop-down runs "drop".
@@ -81,57 +125,10 @@ in
       color12 = "#a5c2ff"; color13 = "#d9c6ff"; color14 = "#a3e6dd"; color15 = "#eef0f3";
     };
 
-    # The old tmux binds, behind the same Ctrl+A prefix; pane traversal is h/t/s (Programmer
-    # Dvorak's right-hand home row) and the arrows. Ctrl+A a sends a plain Ctrl+A.
-    keybindings = {
-      "ctrl+a>a" = "send_key ctrl+a";
-      "ctrl+a>ctrl+s" = "send_key ctrl+a";
-
-      # Side by side (tmux -h) / one above the other (-v), in the current pane's directory.
-      "ctrl+a>v" = "launch --location=vsplit --cwd=current";
-      "ctrl+a>1" = "launch --location=vsplit --cwd=current";
-      "ctrl+a>%" = "launch --location=vsplit --cwd=current";
-      "ctrl+a>b" = "launch --location=hsplit --cwd=current";
-      "ctrl+a>_" = "launch --location=hsplit --cwd=current";
-      "ctrl+a>\"" = "launch --location=hsplit --cwd=current";
-
-      # Tabs (tmux windows): c in this directory, j in ~, J asks for a name.
-      "ctrl+a>c" = "new_tab_with_cwd";
-      "ctrl+a>j" = "new_tab";
-      "ctrl+a>shift+j" = "combine : new_tab : set_tab_title";
-      "ctrl+a>," = "set_tab_title";
-      "ctrl+a>2" = "goto_tab 2";
-      "ctrl+a>3" = "goto_tab 3";
-      "ctrl+a>4" = "goto_tab 4";
-      "ctrl+a>5" = "goto_tab 5";
-      "ctrl+a>6" = "goto_tab 6";
-      "ctrl+a>7" = "goto_tab 7";
-      "ctrl+a>8" = "goto_tab 8";
-      "ctrl+a>9" = "goto_tab 9";
-
-      # Next / previous / last tab, as tmux's n, p and l.
-      "ctrl+a>n" = "next_tab";
-      "ctrl+a>p" = "previous_tab";
-      "ctrl+a>l" = "goto_tab -1";
-
-      # Panes: h/t/s (left/down/right; n is the next tab now), arrows, o for the next one.
-      "ctrl+a>h" = "neighboring_window left";
-      "ctrl+a>t" = "neighboring_window bottom";
-      "ctrl+a>s" = "neighboring_window right";
-      "ctrl+a>left" = "neighboring_window left";
-      "ctrl+a>down" = "neighboring_window bottom";
-      "ctrl+a>up" = "neighboring_window top";
-      "ctrl+a>right" = "neighboring_window right";
-      "ctrl+a>o" = "next_window";
-
-      "ctrl+a>m" = "goto_layout fat";
-      "ctrl+a>z" = "toggle_layout stack";
-      "ctrl+a>x" = "close_window";
-      "ctrl+a>&" = "close_tab";
-      # Copy mode: the scrollback in the pager (less: / searches, v opens $EDITOR there).
-      "ctrl+a>[" = "show_scrollback";
-      "ctrl+a>r" = "load_config_file";
-    };
+    # The old tmux binds, behind the same Ctrl+A prefix (kittyBinds below, which also feed the
+    # Alt+/ cheat sheet).
+    keybindings = lib.listToAttrs (lib.concatMap
+      (b: map (k: lib.nameValuePair k b.action) b.keys) kittyBinds);
   };
 
   # ---- zsh prompt -------------------------------------------------------------------------

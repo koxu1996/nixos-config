@@ -15,6 +15,7 @@ ShellRoot {
 
     // App launcher (Super+D): one window, opened on the focused screen.
     Launcher {}
+    Shortcuts {} // the Alt+/ (Cmd+/) cheat sheet
 
     // Claude dock: Herdr's coding agents on the right screen edge (ClaudeAgents).
     Variants {

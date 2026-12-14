@@ -33,6 +33,7 @@
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
     -- No Print key: region screenshot (bar tools) with mainMod + SHIFT + s.
-    hl.bind(key(mainMod .. " + SHIFT", "s"), hl.dsp.exec_cmd(tools .. "screenshot region"))
+    hl.bind(key(mainMod .. " + SHIFT", "s"), hl.dsp.exec_cmd(tools .. "screenshot region"),
+      help("Screenshots", M .. " Shift S", "Region (or click a window) → clipboard"))
   '';
 }

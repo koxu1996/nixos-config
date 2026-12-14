@@ -4,6 +4,9 @@
 # Also the clutch HUD's layer rules and shortcuts.
 { pkgs, lib, config, clutch, ... }:
 let
+  # mainMod (ALT) as printed on the keycap for the cheat sheet: the MacBook's Cmd sends Alt
+  # (hid_apple swap_opt_cmd=1).
+  mainModLabel = if pkgs.stdenv.hostPlatform.isAarch64 then "⌘" else "Alt";
   # Fullscreen: on a notched panel (my.look.notchGap > 0) keep the bar row beside the notch;
   # elsewhere (the workstation: games, gamescope) real fullscreen.
   # The focused window, if it is actually on screen. Closing the drop-down terminal hides its
@@ -58,13 +61,13 @@ let
         else
           hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 1, client = 2, action = "set", window = w }))
         end
-      end)
+      end, help("Windows", M .. " F", "Maximize / fullscreen (toggle)"))
     '' else ''
       -- Make the current focus fullscreen with mainMod + f.
       hl.bind(key(mainMod, "f"), function()
         local w = shown_active_window()
         if w then hl.dispatch(hl.dsp.window.fullscreen({ window = w })) end
-      end)
+      end, help("Windows", M .. " F", "Maximize / fullscreen (toggle)"))
     '');
 in
 {
@@ -116,6 +119,18 @@ in
           return code
         end
         return mods .. " + " .. code
+      end
+
+      -- The mainMod + / cheat sheet (the bar's Shortcuts.qml) lists the live binds by their
+      -- descriptions, "group<TAB>keys<TAB>what it does". Keys as on the keycaps: binds by
+      -- keycode (key() above) are by position, so the QWERTY letter printed there. Binds
+      -- without a description show up there as undocumented.
+      local M = "${mainModLabel}"
+      local function help(group, keys, text, opts)
+        local o = {}
+        for k, v in pairs(opts or {}) do o[k] = v end
+        o.description = group .. "\t" .. keys .. "\t" .. text
+        return o
       end
 
       -------------------
@@ -261,14 +276,19 @@ in
       -- https://wiki.hyprland.org/Configuring/Binds/
 
       -- Exit compositor on mainMod + SHIFT + e.
-      hl.bind(key(mainMod .. " + SHIFT", "e"), hl.dsp.exit())
+      hl.bind(key(mainMod .. " + SHIFT", "e"), hl.dsp.exit(), help("System", M .. " Shift E", "Exit Hyprland"))
 
       -- Open launcher with mainMod + d.
-      hl.bind(key(mainMod, "d"), hl.dsp.exec_cmd(launcher))
+      hl.bind(key(mainMod, "d"), hl.dsp.exec_cmd(launcher), help("Apps", M .. " D", "Launcher (apps, commands; : for emoji)"))
+
+      -- Shortcut cheat sheet (the bar's Shortcuts.qml) on mainMod + /, by key name: / is
+      -- wherever the layout puts it.
+      hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("quickshell ipc -c bar call shortcuts toggle"),
+        help("Help", M .. " /", "This cheat sheet"))
 
       -- Passwords: the pkee popup (home/pkee.nix) on mainMod + code:33 (QWERTY's P, the letter l
       -- on Dvorak). --db explicitly: Home Manager's session variables (PKEE_DB) don't reach Hyprland.
-      hl.bind(key(mainMod, "p"), hl.dsp.exec_cmd("${lib.getExe config.programs.pkee.package} --db ${config.programs.pkee.database}"))
+      hl.bind(key(mainMod, "p"), hl.dsp.exec_cmd("${lib.getExe config.programs.pkee.package} --db ${config.programs.pkee.database}"), help("Apps", M .. " P", "Passwords (pkee)"))
 
       -- Drop-down terminal on ` (backtick): kitty running zmx session "drop" (so the shell
       -- survives closing the window; zmx passes output through, so kitty's own scrollback works),
@@ -300,7 +320,7 @@ in
           return
         end
         toggle_dropterm()
-      end)
+      end, help("Apps", "`", "Drop-down terminal"))
 
       -- While the drop-down is shown its special workspace has focus, so anything started then
       -- (launcher, a link from the terminal, ...) would open there and hide/show with it. Move such
@@ -328,86 +348,86 @@ in
 
       -- Lock screen on sup + l, by key name (the letter l on Dvorak), not keycode: code:46
       -- is QWERTY's L, which types n here. One instance only.
-      hl.bind(sup .. " + l", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+      hl.bind(sup .. " + l", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"), help("System", "Super L", "Lock the screen"))
 
       -- Open file browser with mainMod + n.
-      hl.bind(key(mainMod, "n"), hl.dsp.exec_cmd("kitty nnn"))
+      hl.bind(key(mainMod, "n"), hl.dsp.exec_cmd("kitty nnn"), help("Apps", M .. " N", "File browser (nnn)"))
 
       ${fullscreen}
 
       -- Toggle floating mode of focused window with mainMod + SHIFT + Space.
-      hl.bind(key(mainMod .. " + SHIFT", "Space"), hl.dsp.window.float({ action = "toggle" }))
+      hl.bind(key(mainMod .. " + SHIFT", "Space"), hl.dsp.window.float({ action = "toggle" }), help("Windows", M .. " Shift Space", "Float / tile the window"))
 
       -- Kill focused window with mainMod + SHIFT + q.
-      hl.bind(key(mainMod .. " + SHIFT", "q"), hl.dsp.window.close())
+      hl.bind(key(mainMod .. " + SHIFT", "q"), hl.dsp.window.close(), help("Windows", M .. " Shift Q", "Close the window"))
 
       -- NOTE: plugins load after the first config pass, which then reloads; hy3 is nil until then.
       if hy3 then
         -- Move focus with mainMod + h/j/k/l, move window with mainMod + SHIFT + h/j/k/l.
         for name, dir in pairs({ h = "l", j = "d", k = "u", l = "r" }) do
-          hl.bind(key(mainMod, name), hy3.move_focus(dir))
-          hl.bind(key(mainMod .. " + SHIFT", name), hy3.move_window(dir))
+          hl.bind(key(mainMod, name), hy3.move_focus(dir), help("Windows", M .. " H J K L", "Focus left / down / up / right"))
+          hl.bind(key(mainMod .. " + SHIFT", name), hy3.move_window(dir), help("Windows", M .. " Shift H J K L", "Move the window left / down / up / right"))
         end
 
         -- Sway layout bindings, mapped onto hy3 groups.
-        hl.bind(key(mainMod, "v"), hy3.make_group("h")) -- split horizontally
-        hl.bind(key(mainMod, "b"), hy3.make_group("v")) -- split vertically
-        hl.bind(key(mainMod, "w"), hy3.change_group("toggletab")) -- tabbed
-        hl.bind(key(mainMod, "e"), hy3.change_group("opposite")) -- toggle split direction
-        hl.bind(key(mainMod, "a"), hy3.change_focus("raise")) -- focus parent
-        hl.bind(key(mainMod, "Space"), hy3.toggle_focus_layer()) -- tiling <-> floating focus
+        hl.bind(key(mainMod, "v"), hy3.make_group("h"), help("Layout", M .. " V", "Next window opens beside (split horizontally)"))
+        hl.bind(key(mainMod, "b"), hy3.make_group("v"), help("Layout", M .. " B", "Next window opens below (split vertically)"))
+        hl.bind(key(mainMod, "w"), hy3.change_group("toggletab"), help("Layout", M .. " W", "Tabbed group (toggle)"))
+        hl.bind(key(mainMod, "e"), hy3.change_group("opposite"), help("Layout", M .. " E", "Flip the split direction"))
+        hl.bind(key(mainMod, "a"), hy3.change_focus("raise"), help("Layout", M .. " A", "Focus the parent group"))
+        hl.bind(key(mainMod, "Space"), hy3.toggle_focus_layer(), help("Layout", M .. " Space", "Focus tiled ↔ floating windows"))
       end
 
       -- Switch workspaces with mainMod + [0-9].
       -- Move active window to a workspace (silently) with mainMod + SHIFT + [0-9].
       for i = 1, 10 do
         local digit = tostring(i % 10) -- 10 maps to key 0
-        hl.bind(key(mainMod, digit), hl.dsp.focus({ workspace = i }))
-        hl.bind(key(mainMod .. " + SHIFT", digit), hl.dsp.window.move({ workspace = i, follow = false }))
+        hl.bind(key(mainMod, digit), hl.dsp.focus({ workspace = i }), help("Workspaces", M .. " 1…0", "Go to workspace 1…10"))
+        hl.bind(key(mainMod .. " + SHIFT", digit), hl.dsp.window.move({ workspace = i, follow = false }), help("Workspaces", M .. " Shift 1…0", "Send the window to workspace 1…10"))
       end
 
       -- Start terminal with mainMod + Enter.
-      hl.bind(key(mainMod, "Return"), hl.dsp.exec_cmd(terminal))
+      hl.bind(key(mainMod, "Return"), hl.dsp.exec_cmd(terminal), help("Apps", M .. " Enter", "Terminal (kitty)"))
 
 
       -- Screenshots through the bar's Tools (home/look/quickshell/tools/screenshot.sh):
       -- Print = region (or click a window) -> clipboard, Shift + Print = active window -> /tmp.
       local tools = "quickshell ipc -c bar call tools "
-      hl.bind(key("", "Print"), hl.dsp.exec_cmd(tools .. "screenshot region"))
-      hl.bind(key("SHIFT", "Print"), hl.dsp.exec_cmd(tools .. "screenshot window"))
+      hl.bind(key("", "Print"), hl.dsp.exec_cmd(tools .. "screenshot region"), help("Screenshots", "Print", "Region (or click a window) → clipboard"))
+      hl.bind(key("SHIFT", "Print"), hl.dsp.exec_cmd(tools .. "screenshot window"), help("Screenshots", "Shift Print", "Active window → /tmp"))
 
       -- Volume: through the bar (VolumeService.qml), so the keys pick the same output as its
       -- slider (never the MacBook's raw speakers) and step along its curve (3 dB per step,
       -- never above its top). Allowed while the screen is locked.
       local volume_keys = "quickshell ipc -c bar call volume "
       local volume = { locked = true, repeating = true }
-      hl.bind(key("SHIFT", "Next"), hl.dsp.exec_cmd(volume_keys .. "up"), volume)
-      hl.bind(key("SHIFT", "Prior"), hl.dsp.exec_cmd(volume_keys .. "down"), volume)
-      hl.bind(key("SHIFT", "Home"), hl.dsp.exec_cmd(volume_keys .. "mute"), volume)
-      hl.bind(key("SHIFT", "End"), hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), volume)
+      hl.bind(key("SHIFT", "Next"), hl.dsp.exec_cmd(volume_keys .. "up"), help("Media", "Shift PgDn", "Volume up", volume))
+      hl.bind(key("SHIFT", "Prior"), hl.dsp.exec_cmd(volume_keys .. "down"), help("Media", "Shift PgUp", "Volume down", volume))
+      hl.bind(key("SHIFT", "Home"), hl.dsp.exec_cmd(volume_keys .. "mute"), help("Media", "Shift Home", "Mute the output", volume))
+      hl.bind(key("SHIFT", "End"), hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), help("Media", "Shift End", "Mute the microphone", volume))
 
       local media = { locked = true, repeating = true }
-      hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(volume_keys .. "up"), media)
-      hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(volume_keys .. "down"), media)
-      hl.bind("XF86AudioMute", hl.dsp.exec_cmd(volume_keys .. "mute"), { locked = true })
+      hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(volume_keys .. "up"), help("Media", "Volume keys", "Volume up / down / mute", media))
+      hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(volume_keys .. "down"), help("Media", "Volume keys", "Volume up / down / mute", media))
+      hl.bind("XF86AudioMute", hl.dsp.exec_cmd(volume_keys .. "mute"), help("Media", "Volume keys", "Volume up / down / mute", { locked = true }))
 
       -- Play/pause, next, previous: through the Quickshell bar (MediaService), so the keys
       -- drive the same player as the media widget (playerctl picks its own).
       local mpris = "quickshell ipc -c bar call media "
-      hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(mpris .. "playPause"), { locked = true })
-      hl.bind("XF86AudioNext", hl.dsp.exec_cmd(mpris .. "next"), { locked = true })
-      hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(mpris .. "previous"), { locked = true })
+      hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(mpris .. "playPause"), help("Media", "Media keys", "Play / pause, next, previous", { locked = true }))
+      hl.bind("XF86AudioNext", hl.dsp.exec_cmd(mpris .. "next"), help("Media", "Media keys", "Play / pause, next, previous", { locked = true }))
+      hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(mpris .. "previous"), help("Media", "Media keys", "Play / pause, next, previous", { locked = true }))
 
       -- Screen brightness (laptops; no backlight device elsewhere, so a no-op).
       local brightness = { locked = true, repeating = true }
-      hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -q set 10%+"), brightness)
-      hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -q set 10%-"), brightness)
+      hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -q set 10%+"), help("Media", "Brightness keys", "Screen brightness", brightness))
+      hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -q set 10%-"), help("Media", "Brightness keys", "Screen brightness", brightness))
 
       -- Mouse bindings.
       -- Move window with mainMod + LBM.
-      hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true }) -- NOTE: hy3 move_window is broken for floating windows.
+      hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), help("Windows", M .. " drag", "Move the window", { mouse = true })) -- NOTE: hy3 move_window is broken for floating windows.
       -- Resize window with mainMod + RBM.
-      hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+      hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), help("Windows", M .. " right-drag", "Resize the window", { mouse = true }))
 
       ------------------------------
       --- WINDOWS AND WORKSPACES ---

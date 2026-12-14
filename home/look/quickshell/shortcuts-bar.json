@@ -1,0 +1,19 @@
+{
+  "title": "Bar",
+  "entries": [
+    { "group": "Launcher", "keys": "type", "text": "Search apps and commands" },
+    { "group": "Launcher", "keys": ":", "text": "Emoji search (Enter types it)" },
+    { "group": "Launcher", "keys": "↑ ↓ / Ctrl+N Ctrl+K", "text": "Move the selection" },
+    { "group": "Launcher", "keys": "Tab / Shift+Tab", "text": "Move the selection" },
+    { "group": "Launcher", "keys": "Enter", "text": "Open / run (or run the query in a shell)" },
+    { "group": "Launcher", "keys": "Esc", "text": "Close" },
+    { "group": "Clipboard", "keys": "↑ ↓ / Tab", "text": "Choose an entry" },
+    { "group": "Clipboard", "keys": "Enter", "text": "Use the entry" },
+    { "group": "Passkey approval", "keys": "↑ ↓", "text": "Pick the account" },
+    { "group": "Passkey approval", "keys": "Enter", "text": "Approve" },
+    { "group": "Claude dock", "keys": "Enter", "text": "Send" },
+    { "group": "Popups", "keys": "Esc", "text": "Close any bar popup" },
+    { "group": "Cheat sheet", "keys": "type", "text": "Filter by key, action or group" },
+    { "group": "Cheat sheet", "keys": "Esc", "text": "Close" }
+  ]
+}
