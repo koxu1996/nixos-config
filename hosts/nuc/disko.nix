@@ -93,6 +93,12 @@
           mountpoint = "/var/lib/monero";
           options = { mountpoint = "legacy"; recordsize = "16K"; compression = "off"; atime = "off"; };
         };
+        # Bitcoin chain (hosts/nuc/bitcoind.nix): large, sequentially written block files.
+        "safe/bitcoin" = {
+          type = "zfs_fs";
+          mountpoint = "/var/lib/bitcoind";
+          options = { mountpoint = "legacy"; recordsize = "1M"; };
+        };
       };
     };
   };
