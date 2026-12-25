@@ -476,11 +476,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1798203489,
-        "narHash": "sha256-VZZa7hlDwYuOdbb/yIQ1szBjPfYouCuFrHptVCEgBlQ=",
+        "lastModified": 1798227628,
+        "narHash": "sha256-5wtV8f4DqGhPZQSMCP7nwLZW68kSUrm9k20aZlRq3v0=",
         "ref": "refs/heads/main",
-        "rev": "7131e8cdd5051436329fd124a1513399f91ff6d4",
-        "revCount": 57,
+        "rev": "fead0d9856fbd8d7945c17a041bb99cefde8eca6",
+        "revCount": 58,
         "type": "git",
         "url": "ssh://andrew@nixvps/home/andrew/git/mammon.git"
       },
