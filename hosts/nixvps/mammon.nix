@@ -115,8 +115,11 @@ in
     # and moved all XMR out (0.4113 swept from the Haveno wallet, the hot BTC swapped to XMR),
     # leaving 1,073 sats. The BasicSwap client on the nuc is to be funded with about $100 a
     # side; its entry goes here once it is. Paper mode starts from these at every start.
+    # What each venue holds, 2026-12-27: the BasicSwap client on the nuc
+    # (funded by the owner 2026-12-26) and the hot wallet's change.
     settings.observe.assumed_inventory = [
-      { venue = "eigenwallet"; btc = "0.00001073"; }
+      { venue = "basicswap"; btc = "0.00230000"; xmr = "0.247081866870"; }
+      { venue = "eigenwallet"; btc = "0.00003073"; }
     ];
     credentials.haveno-api-password = "/etc/mammon-secrets/haveno-api-password";
     credentials.bisq-api-password = "/etc/mammon-secrets/bisq-api-password";
