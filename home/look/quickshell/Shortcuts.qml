@@ -100,7 +100,7 @@ PanelWindow {
                 out.push({ group: fields[0], keys: fields[1], text: fields[2] });
                 continue;
             }
-            // Helper binds (the drop-down's Shift + ` tracking) aren't shortcuts of their own.
+            // Helper binds (non-consuming or release-only) aren't shortcuts of their own.
             if (b.non_consuming || b.release) continue;
             const keys = [modLabel(b.modmask), b.key || (b.keycode ? `code:${b.keycode}` : "?")]
                 .filter(s => s !== "").join(" ");

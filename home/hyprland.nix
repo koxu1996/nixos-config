@@ -1,5 +1,5 @@
 # Hyprland window manager, shared by every host: hy3 tiling, the Quickshell bar's launcher,
-# tools and media keys, the drop-down terminal on ` and, on the MacBook (notch), fullscreen that
+# tools and media keys, the drop-down terminal on mainMod + K and, on the MacBook (notch), fullscreen that
 # keeps the black bar row; elsewhere real fullscreen. Monitors and host specifics: hosts/<name>/home.nix.
 # Also the clutch HUD's layer rules and shortcuts.
 { pkgs, lib, config, clutch, ... }:
@@ -290,11 +290,11 @@ in
       -- on Dvorak). --db explicitly: Home Manager's session variables (PKEE_DB) don't reach Hyprland.
       hl.bind(key(mainMod, "p"), hl.dsp.exec_cmd("${lib.getExe config.programs.pkee.package} --db ${config.programs.pkee.database}"), help("Apps", M .. " P", "Passwords (pkee)"))
 
-      -- Drop-down terminal on ` (backtick): kitty running zmx session "drop" (so the shell
+      -- Drop-down terminal on mainMod + K: kitty running zmx session "drop" (so the shell
       -- survives closing the window; zmx passes output through, so kitty's own scrollback works),
       -- on the special workspace "dropterm". Started on first use; the
       -- window rule "dropterm" below puts it there and styles it.
-      -- Whether the drop-down should be on screen: only ` (and the eviction below) change it.
+      -- Whether the drop-down should be on screen: only its toggle (and the eviction below) change it.
       -- Hyprland brings a special workspace back whenever its window gets focus again, e.g. when
       -- a bar popup that held the keyboard closes and focus returns to "the last window", the
       -- hidden drop-down (on an empty workspace there is no other window to hand it to). The
@@ -342,21 +342,9 @@ in
         dropterm_wanted = true
         hl.dispatch(hl.dsp.workspace.toggle_special("dropterm"))
       end
-      -- Hyprland 0.56 bug (KeybindManager.cpp, the release path): a plain bind also fires on the
-      -- key's *release* when it was pressed with mods that were let go first. So typing ~
-      -- (Shift + this key on Dvorak) and lifting Shift a moment before the key opened the
-      -- drop-down. Shift + key is noted (non_consuming, so ~ still types) and cleared on its
-      -- normal release; the stray release that follows a noted press is ignored.
-      local tilde_pressed = false
-      hl.bind(key("SHIFT", "grave"), function() tilde_pressed = true end, { non_consuming = true })
-      hl.bind(key("SHIFT", "grave"), function() tilde_pressed = false end, { non_consuming = true, release = true })
-      hl.bind(key("", "grave"), function()
-        if tilde_pressed then
-          tilde_pressed = false
-          return
-        end
-        toggle_dropterm()
-      end, help("Apps", "`", "Drop-down terminal"))
+      -- mainMod + the K key (t on Programmer Dvorak). It used to be the bare key left of 1, which
+      -- took $ away from typing (Dvorak's $ sits there).
+      hl.bind(key(mainMod, "k"), toggle_dropterm, help("Apps", M .. " K", "Drop-down terminal"))
 
       -- While the drop-down is shown its special workspace has focus, so anything started then
       -- (launcher, a link from the terminal, ...) would open there and hide/show with it. Move such
