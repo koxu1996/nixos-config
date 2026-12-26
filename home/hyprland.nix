@@ -224,11 +224,11 @@ in
 
         -- https://wiki.hyprland.org/Configuring/Variables/#input
         input = {
-          -- Layout:
-          -- - PL, Dvorak programmer (dvp)
-          -- NOTE: For traditional PL qwerty, use 'legacy' variant.
-          kb_layout = "pl",
-          kb_variant = "dvp",
+          -- Layouts, switched from the bar (KeyboardChip, "DV"/"PL"):
+          -- 1. PL, Dvorak programmer (dvp): the default.
+          -- 2. PL programmer (the plain pl layout: QWERTY, Polish letters on AltGr).
+          kb_layout = "pl,pl",
+          kb_variant = "dvp,",
           kb_options = "caps:shiflock", -- I want CapsLock to affect numbers row.
 
           -- Cursor focus detatched from keyboard focus.

@@ -1,7 +1,7 @@
 // Quickshell bar for Hyprland (the whole top bar; no waybar under Hyprland).
 // Left: system menu (snowflake), workspace selector. Centre: kept free for the notch.
 // Right end, in four groups: Touch ID (only while a fingerprint check waits) and now playing;
-// CPU/memory stats, Syncthing, Tailscale, AI agent usage, clipboard history, tools; speaker volume, Glow, Wi-Fi +
+// CPU/memory stats, Syncthing, Tailscale, AI agent usage, clipboard history, tools; keyboard layout, speaker volume, Glow, Wi-Fi +
 // battery (where the host has them, Host.qml); clock, notifications. Toasts: top-right below the bar. Right edge: the Claude dock (Herdr agents).
 // One set per screen. Started by the quickshell user service (hyprland-session.target).
 import QtQuick
@@ -158,6 +158,7 @@ ShellRoot {
                     ToolsChip {}
                     GroupGap {}
 
+                    KeyboardChip {} // DV / PL layout; click switches
                     Volume {}
                     GlowButton {}
                     // Wi-Fi and battery only where the host has them (my.look.*).
