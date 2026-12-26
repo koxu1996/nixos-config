@@ -71,7 +71,13 @@ in
     # supervised, at most $150 a trade): `mammonctl haveno-sell --xmr ... --live`, each
     # with a typed confirmation. The cap is about $150 at that day's price.
     settings.hand_trades.enabled = true;
-    settings.caps.max_trade_btc = "0.00320000";
+    # 2026-12-26 the owner set trades to at most $100 ("zrobmy do 100 USD"): about $100 at
+    # that day's price. Raised by the owner only, by editing this line.
+    settings.caps.max_trade_btc = "0.00210000";
+    # BasicSwap pairs (owner's decision, 2026-12-26): the client runs on the nuc
+    # (hosts/nuc/basicswap.nix), whose reverse tunnel puts its API on this host's loopback.
+    settings.live.basicswap_endpoint = "http://127.0.0.1:12700";
+    settings.live.basicswap_password_file = "/run/credentials/mammon.service/basicswap-api-password";
     tor.enable = true;
     tor.extraConfig = reachable;
     settings.venues.haveno = {
@@ -105,18 +111,16 @@ in
     # key, no order.
     settings.hyperliquid.enabled = true;
     # What the funnel pretends to hold while no wallet is attached.
-    # The working capital as of 2026-12-12: the hot BTC wallet (the RetoSwap sale's
-    # proceeds), which pays atomic-swap buys, and the XMR for RetoSwap: 0.11626642 in the
-    # Haveno daemon's wallet plus the owner's 0.295 to be sent there for live trading.
-    # Paper mode starts from these at every start.
+    # The working capital as of 2026-12-26: the owner paid an invoice from the hot BTC wallet
+    # and moved all XMR out (0.4113 swept from the Haveno wallet, the hot BTC swapped to XMR),
+    # leaving 1,073 sats. The BasicSwap client on the nuc is to be funded with about $100 a
+    # side; its entry goes here once it is. Paper mode starts from these at every start.
     settings.observe.assumed_inventory = [
-      { venue = "eigenwallet"; btc = "0.00317182"; }
-      # The hot wallet's BTC also pays RetoSwap buys: counted at both venues;
-      # the executor runs one trade at a time and checks the wallet itself.
-      { venue = "haveno"; btc = "0.00317182"; xmr = "0.41126642"; }
+      { venue = "eigenwallet"; btc = "0.00001073"; }
     ];
     credentials.haveno-api-password = "/etc/mammon-secrets/haveno-api-password";
     credentials.bisq-api-password = "/etc/mammon-secrets/bisq-api-password";
+    credentials.basicswap-api-password = "/etc/mammon-secrets/basicswap-api-password";
   };
 
   services.haveno-daemon = {
@@ -162,4 +166,25 @@ in
   };
 
   system.extraDependencies = [ mammon.outPath ];
+
+  # The BasicSwap client runs on the nuc (hosts/nuc/basicswap.nix); the nuc holds a reverse
+  # tunnel so its API answers on this host's 127.0.0.1:12700. This user can do nothing else:
+  # no shell, no TTY, and only that one listening port.
+  users.users.bsxtunnel = {
+    isSystemUser = true;
+    group = "bsxtunnel";
+    shell = "${pkgs.shadow}/bin/nologin";
+    openssh.authorizedKeys.keys = [
+      ''restrict,port-forwarding,permitlisten="127.0.0.1:12700" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO/rTQUvWAmQFehEYz5L8xmtPlcLx7EeiowENHplCF0Z nuc basicswap tunnel''
+    ];
+  };
+  users.groups.bsxtunnel = { };
+  services.openssh.extraConfig = ''
+    Match User bsxtunnel
+      AllowTcpForwarding remote
+      PermitTTY no
+      X11Forwarding no
+      AllowAgentForwarding no
+      PermitOpen none
+  '';
 }

@@ -1,7 +1,8 @@
 # Bitcoin Core full node (mainnet, unpruned, no txindex) for SilkMoney's own on-chain stats:
 # a scanner on this box walks every block over RPC (getblock verbosity 3 needs the undo data,
 # so no pruning). Private, like the Monero node:
-#   - no inbound P2P (listen=0): outbound connections only, nothing opened in the firewall;
+#   - no inbound P2P from outside: it listens on 127.0.0.1:8333 only, for BasicSwap's pruned
+#     node on this box (basicswap.nix) to fetch blocks from; nothing opened in the firewall;
 #   - RPC on 127.0.0.1 only, cookie auth (no password in this public repo). The cookie is
 #     group-readable (rpccookieperms=group), so a local reader joins the bitcoind-main group;
 #   - blocksonly: no mempool relay, which keeps the home line quiet after the initial sync.
@@ -15,10 +16,12 @@
     enable = true;
     dataDir = "/var/lib/bitcoind";
     prune = 0; # Unpruned: historical blocks and their undo data stay.
-    dbCache = 12000; # MiB.
+    dbCache = 4000; # MiB. Synced (2026-12-26); was 12000 for the initial download.
     extraConfig = ''
       server=1
-      listen=0
+      listen=1
+      bind=127.0.0.1:8333
+      whitelist=download@127.0.0.1
       txindex=0
       blocksonly=1
       disablewallet=1

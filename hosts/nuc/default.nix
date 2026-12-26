@@ -10,6 +10,7 @@
     ../../modules/zfs-impermanence.nix
     ./monero.nix # Silk archive node, see the file.
     ./bitcoind.nix # Bitcoin full node for the on-chain swap stats, see the file.
+    ./basicswap.nix # BasicSwap client for mammon's taker legs, see the file.
   ];
 
   # Hardware (drivers, CPU microcode, firmware) from the nixos-facter scan taken in the
