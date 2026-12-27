@@ -59,6 +59,7 @@
         # Claude Code: login token (.credentials.json), session transcripts
         # (projects/), settings, todos. mode 0700 to protect the OAuth token.
         { directory = ".claude"; mode = "0700"; }
+        { directory = ".config/Signal"; mode = "0700"; } # Signal Desktop: link keys and messages
         # Claude Desktop: login (session cookies), settings, chats' local state. 0700: it holds
         # the claude.ai session.
         { directory = ".config/Claude"; mode = "0700"; }

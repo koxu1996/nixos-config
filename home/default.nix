@@ -72,6 +72,7 @@ in
     (callPackage ../pkgs/claude-desktop { })
     imagemagick
     opencode
+    signal-desktop # Signal; linked to the phone, data in ~/.config/Signal (persisted)
     (callPackage ./gitkay/package.nix { }) # gitk, but okay: native Wayland history viewer (home/gitkay).
     herdr # Agent multiplexer; persistent server, other machines over SSH (herdr machine add).
     mosh # EXPERIMENTAL: `mosh nixvps` (only nixvps runs mosh-server); trying it against plain SSH.
