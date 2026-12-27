@@ -95,6 +95,13 @@ in
     # BasicSwap's public order book, read-only: one HTTPS GET a minute. Nothing
     # there can be taken from here; that would need its client and wallets.
     settings.venues.basicswap.enabled = true;
+    # Risk pricing, owner 2026-12-27: with BasicSwap makers at the default 70%
+    # assumed reliability and a 1% minimum edge, a BasicSwap pair needed 2.35%
+    # net and cleared 3 two-hour windows in 16 days. At 90% and 0.3% the bar is
+    # about 0.85% (21 windows). A failed atomic swap refunds; the cost is the
+    # locked time and fees. Every pair is still approved on the dashboard.
+    settings.venues.basicswap.prior_reliability_bps = 9000;
+    settings.trading.min_edge_bps = 30;
     # Poloniex's and Kraken's public XMR/BTC order books, read-only, to measure
     # what an account there would be worth. There is no account, and Kraken's
     # XMR markets are closed to EEA clients: pairs with these are hypothetical.
