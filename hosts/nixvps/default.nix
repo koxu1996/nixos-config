@@ -9,7 +9,7 @@
 #
 # Deploy from a laptop (builds on nixvps itself):
 #   nixos-rebuild switch --flake .#nixvps --target-host nixvps --build-host nixvps --sudo
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [
@@ -114,9 +114,14 @@
   # --- RKE2 single-node cluster ---
   services.rke2 = {
     enable = true;
-    # Kubernetes minor pinned: upgrade one minor at a time (rke2_1_35 next), never by a
-    # nixpkgs update skipping one.
-    package = pkgs.rke2_1_34;
+    # Kubernetes minor pinned: upgrade one minor at a time (1.36 next), never by a
+    # nixpkgs update skipping one. 1.35.12 is built here from nixpkgs' RKE2
+    # builder because nixpkgs stops at 1.35.11, whose canal image segfaults in
+    # nft (see ./rke2-1_35_12/versions.nix). Back to pkgs.rke2_1_35 once that
+    # is 1.35.12 or newer.
+    package = pkgs.callPackage (import "${pkgs.path}/pkgs/applications/networking/cluster/rke2/builder.nix" lib (
+      import ./rke2-1_35_12/versions.nix
+    )) { };
     role = "server"; # One server, embedded etcd.
     extraFlags = [
       "--write-kubeconfig-mode=0644" # Readable kubeconfig without sudo.
