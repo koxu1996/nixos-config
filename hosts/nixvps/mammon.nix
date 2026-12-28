@@ -63,6 +63,10 @@ in
     mode = "live";
     settings.live.enabled = true;
     settings.live.approve_each = true;
+    # Owner, 2026-12-28: one profitable trade may start without approval (a
+    # BasicSwap pair at 22:33 the night before lapsed unapproved). Counted over
+    # the whole audit log; after it every trade waits for approval again.
+    settings.live.auto_trades = 1;
     dashboardBind = "127.0.0.1:8787";
     # Sign in once a month: the panel is reached only through an SSH tunnel, and sessions
     # are kept across restarts (dashboard.sessions beside the token).
