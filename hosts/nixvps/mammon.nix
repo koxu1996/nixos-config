@@ -107,6 +107,12 @@ in
     # the locked time and fees. Every pair is still approved on the dashboard.
     settings.venues.basicswap.prior_reliability_bps = 9000;
     settings.trading.min_edge_bps = 0;
+    # Owner, 2027-01-02: "if profit is above 0 then we should do it (after fees,
+    # including risk of refund fee)". The score keeps the fees and the expected
+    # refund cost (p_fail x the failed swap's chain fees); the time and
+    # unreliability penalties, which were a margin rather than a cost, are off.
+    settings.risk.time_penalty_bps_per_hour = 0;
+    settings.risk.unreliability_penalty_bps = 0;
     # Poloniex's and Kraken's public XMR/BTC order books, read-only, to measure
     # what an account there would be worth. There is no account, and Kraken's
     # XMR markets are closed to EEA clients: pairs with these are hypothetical.
